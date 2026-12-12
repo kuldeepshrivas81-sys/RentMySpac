@@ -424,13 +424,13 @@ export function SearchFilters({
   };
 
   const renderPopularSearchesSection = () => (
-    <div className="pb-4 mb-4 border-b border-slate-100">
+    <div className="pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
       <div className="flex items-center justify-between gap-2 mb-2">
-        <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+        <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
           <TrendingUp className="w-3.5 h-3.5 text-amber-500 shrink-0" />
           <span>{lang === 'hi' ? 'लोकप्रिय खोज (Popular Searches)' : 'Popular Searches'}</span>
         </span>
-        <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
+        <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-1.5 py-0.5 rounded">
           {lang === 'hi' ? 'टॉप डिमांड' : 'Top Demand'}
         </span>
       </div>
@@ -443,10 +443,10 @@ export function SearchFilters({
               key={item.key}
               type="button"
               onClick={() => handleApplyPopularItem(item.filters)}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] transition-all max-w-full ${
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] transition-all active:scale-95 max-w-full ${
                 isCurrent
                   ? 'bg-blue-600 border-blue-700 text-white font-bold shadow-sm'
-                  : 'bg-white border-slate-200 text-slate-800 font-semibold hover:border-blue-400 hover:bg-blue-50/50'
+                  : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-950/40'
               }`}
             >
               {item.source === 'trending' && item.count > 1 ? (
@@ -458,7 +458,7 @@ export function SearchFilters({
               ) : (
                 <MapPin
                   className={`w-3 h-3 shrink-0 ${
-                    isCurrent ? 'text-white' : 'text-blue-600'
+                    isCurrent ? 'text-white' : 'text-blue-600 dark:text-blue-400'
                   }`}
                 />
               )}
@@ -468,7 +468,7 @@ export function SearchFilters({
                   className={`text-[10px] font-bold px-1 rounded tabular-nums ${
                     isCurrent
                       ? 'bg-white/20 text-white'
-                      : 'bg-amber-100 text-amber-800'
+                      : 'bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200'
                   }`}
                 >
                   {item.count}x
@@ -482,10 +482,10 @@ export function SearchFilters({
   );
 
   const renderHistorySection = () => (
-    <div className="pb-4 mb-4 border-b border-slate-100">
+    <div className="pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
       <div className="flex items-center justify-between gap-2 mb-2">
-        <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-          <Clock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+        <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+          <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
           <span>{lang === 'hi' ? 'हाल की खोज (Search History)' : 'Recent Searches'}</span>
         </span>
         <div className="flex items-center gap-2">
@@ -494,7 +494,7 @@ export function SearchFilters({
               type="button"
               onClick={handleSaveCurrentSearch}
               title={lang === 'hi' ? 'वर्तमान खोज सेव करें' : 'Save current search'}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700"
             >
               <BookmarkPlus className="w-3 h-3" />
               <span>{lang === 'hi' ? 'सेव' : 'Save'}</span>
@@ -505,7 +505,7 @@ export function SearchFilters({
               type="button"
               onClick={handleClearAllHistory}
               title={lang === 'hi' ? 'सभी हिस्ट्री हटाएं' : 'Clear search history'}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-rose-600"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-rose-600"
             >
               <Trash2 className="w-3 h-3" />
               <span>{lang === 'hi' ? 'साफ़ करें' : 'Clear'}</span>
@@ -515,7 +515,7 @@ export function SearchFilters({
       </div>
 
       {history.length === 0 ? (
-        <p className="text-[11px] text-slate-500 leading-relaxed">
+        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
           {lang === 'hi'
             ? 'आपकी पिछली सफल प्रॉपर्टी खोज यहाँ सेव होंगी ताकि आप एक क्लिक में दोबारा खोज सकें।'
             : 'Successful property searches are saved locally for 1-click re-run.'}
@@ -538,8 +538,8 @@ export function SearchFilters({
                 }}
                 className={`group flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-xs cursor-pointer transition-all ${
                   isCurrent
-                    ? 'bg-blue-50 border-blue-600 text-blue-900 font-bold ring-1 ring-blue-600'
-                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-blue-50/50 hover:border-blue-300 font-medium'
+                    ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-600 text-blue-900 dark:text-blue-200 font-bold ring-1 ring-blue-600'
+                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 hover:border-blue-300 dark:hover:border-blue-500 font-medium'
                 }`}
               >
                 <span className="truncate leading-snug" title={entry.label}>
@@ -549,7 +549,7 @@ export function SearchFilters({
                   type="button"
                   onClick={(e) => handleRemoveHistoryItem(e, entry.id)}
                   aria-label="Remove search from history"
-                  className="p-0.5 rounded text-slate-400 hover:text-rose-600 hover:bg-white shrink-0"
+                  className="p-0.5 rounded text-slate-400 hover:text-rose-600 hover:bg-white dark:hover:bg-slate-900 shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -561,13 +561,16 @@ export function SearchFilters({
     </div>
   );
 
+  const inputCls =
+    'w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600';
+
   const renderFilterFields = () => (
     <div className="space-y-4">
       {renderPopularSearchesSection()}
       {renderHistorySection()}
 
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Occupancy Status</label>
+        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Occupancy Status</label>
         <div className="grid grid-cols-2 gap-1.5">
           {([
             { id: 'all', label: 'All' },
@@ -581,10 +584,10 @@ export function SearchFilters({
                 key={opt.id}
                 type="button"
                 onClick={() => update('availability', opt.id)}
-                className={`py-2 px-2 rounded-lg border text-xs font-bold transition-all whitespace-nowrap ${
+                className={`py-2 px-2 rounded-lg border text-xs font-bold transition-all active:scale-95 whitespace-nowrap ${
                   active
-                    ? 'ring-2 ring-blue-600 border-blue-600 bg-blue-50 text-blue-900 shadow-sm'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'ring-2 ring-blue-600 border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-200 shadow-sm'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                 }`}
               >
                 {opt.label}
@@ -595,7 +598,7 @@ export function SearchFilters({
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Search Keywords / Locality</label>
+        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Search Keywords / Locality</label>
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -610,7 +613,7 @@ export function SearchFilters({
             }}
             placeholder="Morar, MP Nagar, Vijay Nagar..."
             list="mp-district-suggestions"
-            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600"
           />
           <datalist id="mp-district-suggestions">
             {MP_DISTRICTS.map((d) => (
@@ -621,11 +624,11 @@ export function SearchFilters({
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Property Category</label>
+        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Property Category</label>
         <select
           value={filters.category}
           onChange={(e) => update('category', e.target.value)}
-          className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+          className={inputCls}
         >
           <option value="all">All Categories</option>
           {categories.map((cat) => (
@@ -637,11 +640,11 @@ export function SearchFilters({
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1.5">District (Madhya Pradesh)</label>
+        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">District (Madhya Pradesh)</label>
         <select
           value={filters.district}
           onChange={(e) => update('district', e.target.value)}
-          className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+          className={inputCls}
         >
           <option value="">All MP Districts</option>
           {MP_DISTRICTS.map((d) => (
@@ -654,59 +657,59 @@ export function SearchFilters({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">City</label>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">City</label>
           <input
             type="text"
             value={filters.city}
             onChange={(e) => update('city', e.target.value)}
             placeholder="e.g. Gwalior"
-            className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className={inputCls}
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">Locality</label>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Locality</label>
           <input
             type="text"
             value={filters.locality}
             onChange={(e) => update('locality', e.target.value)}
             placeholder="e.g. City Centre"
-            className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className={inputCls}
           />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">Min Rent (₹)</label>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Min Rent (₹)</label>
           <input
             type="number"
             min={0}
             value={filters.minRent}
             onChange={(e) => update('minRent', e.target.value)}
             placeholder="2000"
-            className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className={`${inputCls} tabular-nums`}
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">Max Rent (₹)</label>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Max Rent (₹)</label>
           <input
             type="number"
             min={0}
             value={filters.maxRent}
             onChange={(e) => update('maxRent', e.target.value)}
             placeholder="50000"
-            className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className={`${inputCls} tabular-nums`}
           />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">Bedrooms (Min)</label>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Bedrooms (Min)</label>
           <select
             value={filters.bedrooms}
             onChange={(e) => update('bedrooms', e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className={inputCls}
           >
             <option value="">Any</option>
             <option value="1">1+ Bed</option>
@@ -716,11 +719,11 @@ export function SearchFilters({
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">Bathrooms (Min)</label>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Bathrooms (Min)</label>
           <select
             value={filters.bathrooms}
             onChange={(e) => update('bathrooms', e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className={inputCls}
           >
             <option value="">Any</option>
             <option value="1">1+ Bath</option>
@@ -731,11 +734,11 @@ export function SearchFilters({
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Furnishing Status</label>
+        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Furnishing Status</label>
         <select
           value={filters.furnishing}
           onChange={(e) => update('furnishing', e.target.value)}
-          className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+          className={inputCls}
         >
           <option value="">Any Furnishing</option>
           <option value="unfurnished">Unfurnished</option>
@@ -745,19 +748,19 @@ export function SearchFilters({
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Available By Date</label>
+        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Available By Date</label>
         <input
           type="date"
           value={filters.availableFrom}
           onChange={(e) => update('availableFrom', e.target.value)}
-          className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+          className={inputCls}
         />
       </div>
 
       <button
         type="button"
         onClick={onReset}
-        className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+        className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98] transition-all"
       >
         <RotateCcw className="w-3.5 h-3.5" />
         Clear All Filters
@@ -768,10 +771,10 @@ export function SearchFilters({
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block bg-white border border-slate-200 rounded-xl p-5 sticky top-20">
-        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-          <h2 className="font-display text-sm font-bold text-slate-900 flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-blue-600" />
+      <aside className="hidden lg:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sticky top-20">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             Search Filters
           </h2>
         </div>
@@ -783,15 +786,15 @@ export function SearchFilters({
         <button
           type="button"
           onClick={() => setMobileDrawerOpen(true)}
-          className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-white border border-slate-200 text-sm font-semibold text-slate-800 shadow-sm"
+          className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold text-slate-800 dark:text-slate-100 shadow-sm active:scale-[0.98] transition-all"
         >
-          <Filter className="w-4 h-4 text-blue-600" />
+          <Filter className="w-4 h-4 text-blue-600 dark:text-blue-400" />
           Filter Properties {history.length > 0 ? `(${history.length} recent)` : ''}
         </button>
 
         {popularSuggestions.length > 0 && (
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 shrink-0">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 shrink-0">
               <TrendingUp className="w-3 h-3 text-amber-500" />
               Popular:
             </span>
@@ -802,10 +805,10 @@ export function SearchFilters({
                   key={`mob_${item.key}`}
                   type="button"
                   onClick={() => handleApplyPopularItem(item.filters)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] whitespace-nowrap shrink-0 transition-all ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] whitespace-nowrap shrink-0 transition-all active:scale-95 ${
                     isCurrent
                       ? 'bg-blue-600 border-blue-700 text-white font-bold'
-                      : 'bg-white border-slate-200 text-slate-800 font-semibold'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold'
                   }`}
                 >
                   <span className="max-w-[150px] truncate">{item.label}</span>
@@ -817,8 +820,8 @@ export function SearchFilters({
 
         {history.length > 0 && (
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 shrink-0">
-              <Clock className="w-3 h-3 text-blue-600" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">
+              <Clock className="w-3 h-3 text-blue-600 dark:text-blue-400" />
               Recent:
             </span>
             {history.map((entry) => {
@@ -828,10 +831,10 @@ export function SearchFilters({
                   key={entry.id}
                   type="button"
                   onClick={() => handleApplyHistoryItem(entry)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] whitespace-nowrap shrink-0 transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] whitespace-nowrap shrink-0 transition-all active:scale-95 ${
                     isCurrent
-                      ? 'bg-blue-50 border-blue-600 text-blue-900 font-bold'
-                      : 'bg-white border-slate-200 text-slate-700 font-medium'
+                      ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-600 text-blue-900 dark:text-blue-200 font-bold'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium'
                   }`}
                 >
                   <span className="max-w-[180px] truncate">{entry.label}</span>
@@ -846,13 +849,13 @@ export function SearchFilters({
       {mobileDrawerOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-slate-950/60" onClick={() => setMobileDrawerOpen(false)} />
-          <div className="relative z-10 w-80 max-w-[85vw] bg-white h-full overflow-y-auto p-5 shadow-xl">
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
-              <h2 className="font-display text-base font-bold text-slate-900">Filter Properties</h2>
+          <div className="relative z-10 w-80 max-w-[85vw] bg-white dark:bg-slate-900 h-full overflow-y-auto p-5 shadow-xl border-r border-slate-200 dark:border-slate-800">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-slate-800">
+              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">Filter Properties</h2>
               <button
                 type="button"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-100"
+                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -864,7 +867,7 @@ export function SearchFilters({
                 handleSaveCurrentSearch();
                 setMobileDrawerOpen(false);
               }}
-              className="mt-4 w-full py-2.5 px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold"
+              className="mt-4 w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold"
             >
               Apply Filters
             </button>

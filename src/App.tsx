@@ -3,6 +3,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
 import { LanguageProvider } from '@/src/contexts/LanguageContext';
 import { SettingsProvider, useSettings } from '@/src/contexts/SettingsContext';
+import { ThemeProvider } from '@/src/contexts/ThemeContext';
 import {
   getPropertyById,
   subscribeFavourites,
@@ -294,11 +295,11 @@ function MarketplaceShell() {
     selectedPropertyFallback;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
       {gmpQuotaExceeded && (
         <div
           role="alert"
-          className="sticky top-0 z-50 bg-amber-100 border-b border-amber-300 text-amber-950 text-xs font-medium text-center py-2.5 px-4 flex flex-wrap items-center justify-center gap-2"
+          className="sticky top-0 z-50 bg-amber-100 dark:bg-amber-950/90 border-b border-amber-300 dark:border-amber-800 text-amber-950 dark:text-amber-100 text-xs font-medium text-center py-2.5 px-4 flex flex-wrap items-center justify-center gap-2"
         >
           <span>
             Google Maps API quota exceeded for the free demo key. Switch to your own Google Cloud API key to restore live map tiles, or continue exploring on the Custom MP Map.
@@ -307,7 +308,7 @@ function MarketplaceShell() {
             href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline font-bold text-amber-950 hover:text-blue-700"
+            className="underline font-bold text-amber-950 dark:text-amber-200 hover:text-blue-700"
           >
             Learn how to fix quota errors →
           </a>
@@ -315,8 +316,16 @@ function MarketplaceShell() {
       )}
 
       {settings.maintenanceMode && !isAdmin && (
-        <div className="bg-amber-400 text-slate-950 text-xs font-bold text-center py-2 px-4">
-          Scheduled maintenance notice is active. Browsing remains available; contact {settings.supportEmail} for urgent support.
+        <div
+          role="status"
+          className="maintenance-track w-full overflow-hidden bg-amber-400 dark:bg-amber-500 text-slate-950 text-xs font-bold py-2 px-4 flex justify-center border-b border-amber-500/40"
+        >
+          <span className="animate-maintenance-pingpong">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              Scheduled maintenance notice is active. Browsing remains available; contact {settings.supportEmail} for urgent support.
+            </span>
+          </span>
         </div>
       )}
 
@@ -331,7 +340,7 @@ function MarketplaceShell() {
 
       {notice && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-4 w-full">
-          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between">
+          <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-100 flex items-center justify-between">
             <span>{notice}</span>
             <button type="button" onClick={() => setNotice(null)} className="underline font-semibold">Dismiss</button>
           </div>
@@ -475,13 +484,15 @@ export default function App() {
   return (
     <HelmetProvider>
       <AppErrorBoundary>
-        <LanguageProvider>
-          <SettingsProvider>
-            <AuthProvider>
-              <MarketplaceShell />
-            </AuthProvider>
-          </SettingsProvider>
-        </LanguageProvider>
+        <ThemeProvider>
+          <LanguageProvider>
+            <SettingsProvider>
+              <AuthProvider>
+                <MarketplaceShell />
+              </AuthProvider>
+            </SettingsProvider>
+          </LanguageProvider>
+        </ThemeProvider>
       </AppErrorBoundary>
     </HelmetProvider>
   );

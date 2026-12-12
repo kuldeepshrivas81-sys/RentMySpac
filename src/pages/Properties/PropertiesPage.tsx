@@ -113,24 +113,24 @@ export function PropertiesPage({
       />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900">
+          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
             Browse Rental Properties in Madhya Pradesh
           </h1>
-          <p className="text-sm text-slate-600 mt-1 tabular-nums">
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 tabular-nums">
             Showing {filtered.length} verified {filtered.length === 1 ? 'listing' : 'listings'} (Top Featured spaces pinned first)
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {/* List vs Map View Toggle */}
-          <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-200/80 border border-slate-300/70">
+          <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 border border-slate-300/70 dark:border-slate-700">
             <button
               type="button"
               onClick={() => setViewMode('list')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
                 viewMode === 'list'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
@@ -142,7 +142,7 @@ export function PropertiesPage({
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
                 viewMode === 'map'
                   ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <MapPin className="w-3.5 h-3.5" />
@@ -163,21 +163,21 @@ export function PropertiesPage({
                   key={opt.id}
                   type="button"
                   onClick={() => handleFilterUpdate({ ...filters, availability: opt.id })}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-bold transition-all whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-bold transition-all whitespace-nowrap active:scale-[0.97] ${
                     selected
                       ? opt.id === 'available'
-                        ? 'ring-2 ring-emerald-600 border-emerald-600 bg-emerald-50 text-emerald-900 shadow-sm'
+                        ? 'ring-2 ring-emerald-600 border-emerald-600 bg-emerald-50 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 shadow-sm'
                         : opt.id === 'vacating_soon'
-                        ? 'ring-2 ring-amber-500 border-amber-500 bg-amber-50 text-amber-950 shadow-sm'
+                        ? 'ring-2 ring-amber-500 border-amber-500 bg-amber-50 dark:bg-amber-500/20 text-amber-950 dark:text-amber-200 shadow-sm'
                         : opt.id === 'rented'
-                        ? 'ring-2 ring-rose-600 border-rose-600 bg-rose-50 text-rose-900 shadow-sm'
-                        : 'ring-2 ring-blue-600 border-blue-600 bg-blue-50 text-blue-900 shadow-sm'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'ring-2 ring-rose-600 border-rose-600 bg-rose-50 dark:bg-rose-500/20 text-rose-900 dark:text-rose-200 shadow-sm'
+                        : 'ring-2 ring-blue-600 border-blue-600 bg-blue-50 dark:bg-blue-500/20 text-blue-900 dark:text-blue-200 shadow-sm'
+                      : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
-                  {opt.id === 'available' && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
-                  {opt.id === 'vacating_soon' && <Clock className="w-3 h-3 text-amber-600" />}
-                  {opt.id === 'rented' && <Lock className="w-3 h-3 text-rose-600" />}
+                  {opt.id === 'available' && <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />}
+                  {opt.id === 'vacating_soon' && <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />}
+                  {opt.id === 'rented' && <Lock className="w-3 h-3 text-rose-600 dark:text-rose-400" />}
                   <span>{opt.label}</span>
                 </button>
               );
@@ -185,7 +185,7 @@ export function PropertiesPage({
           </div>
 
           <div className="flex items-center gap-2">
-            <ArrowUpDown className="w-4 h-4 text-slate-500" />
+            <ArrowUpDown className="w-4 h-4 text-slate-500 dark:text-slate-400" />
             <select
               value={filters.sortBy}
               onChange={(e) =>
@@ -195,7 +195,7 @@ export function PropertiesPage({
                 })
               }
               aria-label="Sort properties"
-              className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
             >
               <option value="newest">Sort: Featured & Newest</option>
               <option value="rent_asc">Rent: Low to High</option>
@@ -229,14 +229,14 @@ export function PropertiesPage({
           ) : loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
               {[1, 2, 3, 4, 5, 6].map((idx) => (
-                <div key={idx} className="bg-white rounded-xl border border-slate-200 h-80 animate-pulse" />
+                <div key={idx} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-80 animate-pulse" />
               ))}
             </div>
           ) : paginated.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center">
               <Building2 className="w-10 h-10 text-slate-400 mx-auto mb-3" />
-              <h2 className="font-display text-lg font-bold text-slate-900">No Matching Properties Found</h2>
-              <p className="text-sm text-slate-600 mt-1 max-w-md mx-auto">
+              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">No Matching Properties Found</h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-md mx-auto">
                 Try clearing one or more filters or expanding your rent range across Madhya Pradesh.
               </p>
               <button

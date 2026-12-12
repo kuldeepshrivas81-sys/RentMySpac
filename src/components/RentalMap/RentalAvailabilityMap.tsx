@@ -204,19 +204,19 @@ export function RentalAvailabilityMap({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col">
       {/* Map Mode & Controls Bar */}
-      <div className="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <div className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
         {/* Dual Mode Switch: Google Live Map vs Custom MP Map */}
-        <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-200/80 border border-slate-300/70">
+        <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 border border-slate-300/70 dark:border-slate-700">
           <button
             type="button"
             disabled={!apiKey || quotaFallback}
             onClick={() => setMapMode('google')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all active:scale-95 ${
               mapMode === 'google'
                 ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-700 hover:text-slate-950 disabled:opacity-45 disabled:cursor-not-allowed'
+                : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white disabled:opacity-45 disabled:cursor-not-allowed'
             }`}
           >
             <Globe2 className="w-3.5 h-3.5" />
@@ -225,10 +225,10 @@ export function RentalAvailabilityMap({
           <button
             type="button"
             onClick={() => setMapMode('custom_mp')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all active:scale-95 ${
               mapMode === 'custom_mp'
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'text-slate-700 hover:text-slate-950'
+                ? 'bg-slate-900 dark:bg-blue-600 text-white shadow-sm'
+                : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
             }`}
           >
             <Compass className="w-3.5 h-3.5" />
@@ -242,9 +242,9 @@ export function RentalAvailabilityMap({
             <button
               type="button"
               onClick={() => setMapTypeId((prev) => (prev === 'roadmap' ? 'hybrid' : 'roadmap'))}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-blue-400 active:scale-95 transition-all"
             >
-              <Layers className="w-3.5 h-3.5 text-blue-600" />
+              <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>
                 {mapTypeId === 'roadmap'
                   ? lang === 'hi'
@@ -258,7 +258,7 @@ export function RentalAvailabilityMap({
             <button
               type="button"
               onClick={() => jumpToCity('')}
-              className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-blue-400 active:scale-95 transition-all"
             >
               {lang === 'hi' ? 'पूरा म.प्र.' : 'All MP'}
             </button>
@@ -268,8 +268,8 @@ export function RentalAvailabilityMap({
 
       {/* City Quick-Jump Bar (non-compact Google view) */}
       {mapMode === 'google' && !compact && (
-        <div className="px-3.5 py-2 bg-white border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto">
-          <span className="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0 mr-1">
+        <div className="px-3.5 py-2 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto">
+          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0 mr-1">
             {lang === 'hi' ? 'शहर:' : 'Cities:'}
           </span>
           {activeCities.map((city) => {
@@ -279,15 +279,15 @@ export function RentalAvailabilityMap({
                 key={city.name}
                 type="button"
                 onClick={() => jumpToCity(city.name)}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap shrink-0 border transition-colors ${
+                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap shrink-0 border transition-all active:scale-95 ${
                   isActive
                     ? 'bg-blue-600 text-white border-blue-700'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-700 hover:border-blue-400'
                 }`}
               >
                 {city.name}
                 {city.count > 0 && (
-                  <span className={`ml-1 font-mono ${isActive ? 'text-blue-100' : 'text-slate-500'}`}>
+                  <span className={`ml-1 font-mono ${isActive ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'}`}>
                     ({city.count})
                   </span>
                 )}
@@ -459,9 +459,9 @@ export function RentalAvailabilityMap({
       )}
 
       {/* Always-Visible Accessible Status Legend */}
-      <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-950/70 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-800">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-800 dark:text-emerald-300">
             <span className="w-5 h-5 rounded-md bg-emerald-600 text-white inline-flex items-center justify-center">
               <CheckCircle2 className="w-3.5 h-3.5" />
             </span>
@@ -469,7 +469,7 @@ export function RentalAvailabilityMap({
               {lang === 'hi' ? 'खाली है (उपलब्ध)' : 'Available Now'} ({counts.available})
             </span>
           </span>
-          <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-300">
             <span className="w-5 h-5 rounded-md bg-amber-500 text-slate-950 inline-flex items-center justify-center">
               <Clock className="w-3.5 h-3.5" />
             </span>
@@ -477,7 +477,7 @@ export function RentalAvailabilityMap({
               {lang === 'hi' ? 'जल्द खाली होने वाला' : 'Vacating Soon'} ({counts.vacatingSoon})
             </span>
           </span>
-          <span className="inline-flex items-center gap-1.5 font-semibold text-rose-800">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-rose-800 dark:text-rose-300">
             <span className="w-5 h-5 rounded-md bg-rose-600 text-white inline-flex items-center justify-center">
               <Lock className="w-3.5 h-3.5" />
             </span>
@@ -487,7 +487,7 @@ export function RentalAvailabilityMap({
           </span>
         </div>
 
-        <span className="text-[11px] text-slate-500">
+        <span className="text-[11px] text-slate-500 dark:text-slate-400">
           {lang === 'hi'
             ? 'किसी भी पिन पर क्लिक करके विवरण देखें'
             : 'Click any map pin to view status, vacating date & rent'}

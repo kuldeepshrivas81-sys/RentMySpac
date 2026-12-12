@@ -153,35 +153,35 @@ export function VideoManualSection({
 
   return (
     <section id={id} className="max-w-7xl mx-auto px-4 sm:px-6 py-14">
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-10">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-10 transition-colors">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1.5">
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
               <Video className="w-4 h-4" />
               {lang === 'hi' ? 'स्टेप-बाय-स्टेप वीडियो गाइड' : 'Interactive Step-by-Step Video Manual'}
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
               {t('videoManualTitle')}
             </h2>
           </div>
 
-          {/* Selectable Guide Tabs — Larger Selected Highlight */}
+          {/* Selectable Guide Tabs */}
           <div className="grid grid-cols-2 gap-3 sm:w-auto">
             <button
               type="button"
               onClick={() => setGuideMode('owner')}
-              className={`relative px-4 py-3 rounded-xl border text-left transition-all flex items-center gap-2.5 ${
+              className={`relative px-4 py-3 rounded-xl border text-left transition-all flex items-center gap-2.5 active:scale-[0.98] ${
                 guideMode === 'owner'
-                  ? 'scale-[1.04] ring-2 ring-blue-600 border-blue-600 bg-blue-50 text-blue-950 shadow-md z-10'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-white'
+                  ? 'scale-[1.03] ring-2 ring-blue-600 border-blue-600 bg-blue-50 dark:bg-blue-500/20 text-blue-950 dark:text-white shadow-md z-10'
+                  : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
               }`}
             >
-              <Building2 className="w-5 h-5 text-blue-600 shrink-0" />
+              <Building2 className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
               <div>
                 <p className="text-xs font-extrabold whitespace-nowrap">
                   {lang === 'hi' ? 'लिस्ट कैसे करें' : 'How to List Space'}
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {guideMode === 'owner' ? 'Selected · For Owners' : 'For Owners'}
                 </p>
               </div>
@@ -190,18 +190,18 @@ export function VideoManualSection({
             <button
               type="button"
               onClick={() => setGuideMode('tenant')}
-              className={`relative px-4 py-3 rounded-xl border text-left transition-all flex items-center gap-2.5 ${
+              className={`relative px-4 py-3 rounded-xl border text-left transition-all flex items-center gap-2.5 active:scale-[0.98] ${
                 guideMode === 'tenant'
-                  ? 'scale-[1.04] ring-2 ring-blue-600 border-blue-600 bg-blue-50 text-blue-950 shadow-md z-10'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-white'
+                  ? 'scale-[1.03] ring-2 ring-blue-600 border-blue-600 bg-blue-50 dark:bg-blue-500/20 text-blue-950 dark:text-white shadow-md z-10'
+                  : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
               }`}
             >
-              <KeyRound className="w-5 h-5 text-blue-600 shrink-0" />
+              <KeyRound className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
               <div>
                 <p className="text-xs font-extrabold whitespace-nowrap">
                   {lang === 'hi' ? 'बुक कैसे करें' : 'How to Book Space'}
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {guideMode === 'tenant' ? 'Selected · For Tenants' : 'For Tenants'}
                 </p>
               </div>
@@ -349,22 +349,22 @@ export function VideoManualSection({
                     setActiveStepIdx(idx);
                     setIsPlaying(false);
                   }}
-                  className={`w-full text-left p-4 rounded-xl border transition-all flex items-start gap-3 ${
+                  className={`w-full text-left p-4 rounded-xl border transition-all flex items-start gap-3 active:scale-[0.98] ${
                     selected
-                      ? 'scale-[1.03] ring-2 ring-blue-600 border-blue-600 bg-blue-50/90 shadow-md z-10'
-                      : 'border-slate-200 bg-slate-50/70 hover:bg-white'
+                      ? 'scale-[1.02] ring-2 ring-blue-600 border-blue-600 bg-blue-50/90 dark:bg-blue-500/15 shadow-md z-10'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 hover:bg-white dark:hover:bg-slate-800'
                   }`}
                 >
                   <span
                     className={`w-7 h-7 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums ${
-                      selected ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-700'
+                      selected ? 'bg-blue-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {s.stepNum}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-display text-sm font-bold text-slate-900">
+                      <p className="font-display text-sm font-bold text-slate-900 dark:text-white">
                         {lang === 'hi' ? s.titleHi : s.titleEn}
                       </p>
                       {selected && (
@@ -373,7 +373,7 @@ export function VideoManualSection({
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-600 mt-1 line-clamp-2">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-2">
                       {lang === 'hi' ? s.descHi : s.descEn}
                     </p>
                   </div>

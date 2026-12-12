@@ -55,10 +55,10 @@ export function ForOwnersPage({
       <div>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
           <div>
-            <h2 className="font-display text-2xl font-bold text-slate-900">
+            <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
               5 Listing Subscription Plans (Free to Enterprise)
             </h2>
-            <p className="text-xs text-slate-600 mt-1">
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
               Click any plan to compare. Top-of-Website Featured Boost (+₹{settings.topListingExtraChargeInr ?? 99}) can be added to any plan inside your Owner Dashboard.
             </p>
           </div>
@@ -72,17 +72,17 @@ export function ForOwnersPage({
               <div
                 key={plan.planId}
                 onClick={() => setHighlightedPlanId(plan.planId)}
-                className={`cursor-pointer bg-white rounded-2xl border p-5 flex flex-col justify-between transition-all ${
+                className={`cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border p-5 flex flex-col justify-between transition-all ${
                   selected
-                    ? 'scale-[1.03] ring-2 ring-blue-600 border-blue-600 bg-blue-50/40 shadow-lg z-10'
-                    : 'border-slate-200 hover:border-blue-300'
+                    ? 'scale-[1.03] ring-2 ring-blue-600 border-blue-600 bg-blue-50/40 dark:bg-blue-950/30 shadow-lg z-10'
+                    : 'border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-500'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                        isFree ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'
+                        isFree ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       {isFree ? 'Free Plan' : 'Paid Plan'}
@@ -93,15 +93,15 @@ export function ForOwnersPage({
                       </span>
                     )}
                   </div>
-                  <h3 className="font-display text-base font-bold text-slate-900">{plan.name}</h3>
-                  <p className="mt-2 text-2xl font-extrabold text-blue-600 tabular-nums">
+                  <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">{plan.name}</h3>
+                  <p className="mt-2 text-2xl font-extrabold text-blue-600 dark:text-blue-400 tabular-nums">
                     ₹{plan.priceInr}
-                    <span className="text-xs font-medium text-slate-500 ml-1">/ {plan.durationDays}d</span>
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400 ml-1">/ {plan.durationDays}d</span>
                   </p>
-                  <p className="mt-2.5 text-xs text-slate-600 leading-relaxed">{plan.description}</p>
-                  <ul className="mt-4 space-y-1.5 text-[11px] text-slate-700">
+                  <p className="mt-2.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{plan.description}</p>
+                  <ul className="mt-4 space-y-1.5 text-[11px] text-slate-700 dark:text-slate-300">
                     <li className="flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       Up to {plan.maxImages} photos
                     </li>
                     <li className="flex items-center gap-1.5">
@@ -109,7 +109,7 @@ export function ForOwnersPage({
                       Optional Top Boost (+₹{settings.topListingExtraChargeInr ?? 99})
                     </li>
                     <li className="flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       Available / Rented 1-click toggle
                     </li>
                   </ul>
@@ -123,7 +123,7 @@ export function ForOwnersPage({
                   className={`mt-5 w-full py-2 px-3 rounded-xl text-xs font-semibold transition-colors ${
                     selected
                       ? 'bg-blue-600 text-white hover:bg-blue-700'
-                      : 'bg-slate-900 text-white hover:bg-blue-600'
+                      : 'bg-slate-900 dark:bg-slate-800 text-white hover:bg-blue-600'
                   }`}
                 >
                   Choose {plan.name}
@@ -168,48 +168,48 @@ export function PrivacyPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-2.5">
-          <Lock className="w-6 h-6 text-blue-600" />
-          <h2 className="font-display text-base font-bold text-slate-900">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-2.5">
+          <Lock className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+          <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
             {lang === 'hi' ? '1. मालिक के नंबर की सुरक्षा (Masked Contact)' : '1. Private & Masked Owner Contacts'}
           </h2>
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
             {lang === 'hi'
               ? 'प्रॉपर्टी मालिक का मोबाइल और WhatsApp नंबर पब्लिक लिस्टिंग में छिपा (Masked) रहता है। केवल वही किरायेदार नंबर देख सकता है जिसने पेड कॉन्टैक्ट अनलॉक पूरा किया हो।'
               : 'Owner phone numbers and emails are stored inside strict server-protected private collections. Public property pages mask owner numbers unless a tenant completes verified Contact Unlock.'}
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-2.5">
-          <EyeOff className="w-6 h-6 text-blue-600" />
-          <h2 className="font-display text-base font-bold text-slate-900">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-2.5">
+          <EyeOff className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+          <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
             {lang === 'hi' ? '2. डेटा का किसी तीसरे पक्ष को न बेचना' : '2. Zero Third-Party Data Selling'}
           </h2>
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
             {lang === 'hi'
               ? 'हम आपका मोबाइल नंबर या ईमेल किसी ब्रोकर या विज्ञापन कंपनी को नहीं बेचते। चैट और बुकिंग अनुरोध केवल मालिक और किरायेदार के बीच होते हैं।'
               : 'RentMySpace never sells or shares your phone number, address, or booking history with external brokers or ad networks. In-app messages remain private between participants.'}
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-2.5">
-          <ShieldCheck className="w-6 h-6 text-emerald-600" />
-          <h2 className="font-display text-base font-bold text-slate-900">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-2.5">
+          <ShieldCheck className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+          <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
             {lang === 'hi' ? '3. Razorpay सत्यापित पेमेंट सुरक्षा' : '3. Razorpay Verified Payments'}
           </h2>
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
             {lang === 'hi'
               ? 'सभी प्लान पेमेंट, टॉप बूस्ट और कॉन्टैक्ट अनलॉक शुल्क सर्वर-साइड HMAC सिग्नेचर वेरिफिकेशन के साथ प्रोसेस होते हैं। हम कोई कार्ड या UPI पिन स्टोर नहीं करते।'
               : 'All subscription, Top Boost, and Contact Unlock payments are processed securely via Razorpay with server-side HMAC signature verification. Card/UPI credentials never touch our database.'}
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-2.5">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-2.5">
           <Handshake className="w-6 h-6 text-amber-500" />
-          <h2 className="font-display text-base font-bold text-slate-900">
+          <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
             {lang === 'hi' ? '4. असिस्टेड लिस्टिंग और अकाउंट कंट्रोल' : '4. Assisted Listing & User Control'}
           </h2>
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
             {lang === 'hi'
               ? 'यदि हमारी टीम मालिक के कहने पर प्रॉपर्टी लिस्ट करती है, तो उसकी सेवा शुल्क रसीद रिकॉर्ड होती है। मालिक कभी भी अपनी प्रॉपर्टी Available या Currently Rented कर सकते हैं।'
               : 'When our team assists an owner with listing, collected service fees are transparently logged. Owners retain full control to edit rent, update occupancy (Available / Rented), or delete listings.'}
@@ -217,14 +217,14 @@ export function PrivacyPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 text-sm text-slate-700 dark:text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="font-bold text-slate-900">Privacy & Account Data Requests</p>
-          <p className="text-xs text-slate-600 mt-0.5">
+          <p className="font-bold text-slate-900 dark:text-white">Privacy & Account Data Requests</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
             Contact our Madhya Pradesh Privacy Desk at {settings.supportEmail} or {settings.supportPhone}.
           </p>
         </div>
-        <span className="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700 whitespace-nowrap">
+        <span className="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
           Role-Based Firestore Security Active
         </span>
       </div>
@@ -259,20 +259,20 @@ export function ForTenantsPage({ onBrowse }: { onBrowse: () => void }) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white rounded-xl border border-slate-200 p-6">
-          <KeyRound className="w-6 h-6 text-blue-600 mb-3" />
-          <h3 className="font-display text-base font-bold text-slate-900">Advanced MP Filters</h3>
-          <p className="text-sm text-slate-600 mt-1.5">Search by district, city, locality, monthly rent range, availability (Available vs Rented), and move-in date.</p>
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
+          <KeyRound className="w-6 h-6 text-blue-600 dark:text-blue-400 mb-3" />
+          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Advanced MP Filters</h3>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">Search by district, city, locality, monthly rent range, availability (Available vs Rented), and move-in date.</p>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-6">
-          <ShieldCheck className="w-6 h-6 text-blue-600 mb-3" />
-          <h3 className="font-display text-base font-bold text-slate-900">Admin-Reviewed Spaces</h3>
-          <p className="text-sm text-slate-600 mt-1.5">Every public property passes platform moderation before appearing in public search results.</p>
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
+          <ShieldCheck className="w-6 h-6 text-blue-600 dark:text-blue-400 mb-3" />
+          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Admin-Reviewed Spaces</h3>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">Every public property passes platform moderation before appearing in public search results.</p>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-6">
-          <Building2 className="w-6 h-6 text-blue-600 mb-3" />
-          <h3 className="font-display text-base font-bold text-slate-900">Direct Contact & Bookings</h3>
-          <p className="text-sm text-slate-600 mt-1.5">Send booking requests, chat in real time, or unlock verified owner phone & WhatsApp directly.</p>
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
+          <Building2 className="w-6 h-6 text-blue-600 dark:text-blue-400 mb-3" />
+          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Direct Contact & Bookings</h3>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">Send booking requests, chat in real time, or unlock verified owner phone & WhatsApp directly.</p>
         </div>
       </div>
     </div>
@@ -289,14 +289,14 @@ export function AboutPage() {
         description={`${brand} connects property owners, item lenders, and tenants directly across Gwalior, Bhopal, Indore, Jabalpur, and all of Madhya Pradesh.`}
         path="/about"
       />
-      <h1 className="font-display text-3xl font-extrabold text-slate-900">
+      <h1 className="font-display text-3xl font-extrabold text-slate-900 dark:text-white">
         About {settings.brandName || 'RentMySpace'}
       </h1>
-      <p className="text-base text-slate-700 leading-relaxed">
+      <p className="text-base text-slate-700 dark:text-slate-300 leading-relaxed">
         {settings.brandName || 'RentMySpace'} is a full-stack digital rental marketplace dedicated to Madhya Pradesh—connecting property owners and tenants across Gwalior, Bhopal, Indore, Jabalpur, Ujjain, Sagar, Rewa, Morena, Shivpuri, and all surrounding districts.
       </p>
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-sm text-slate-700">
-        <h2 className="font-display text-lg font-bold text-slate-900">Platform Standards & Privacy</h2>
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 text-sm text-slate-700 dark:text-slate-300">
+        <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">Platform Standards & Privacy</h2>
         <p>
           All property listings require owner authentication and administrative review before going live. Owner contact information is protected using strict role-based security rules, and listing or contact unlock payments are processed through server-verified Razorpay orders.
         </p>
@@ -348,36 +348,36 @@ export function ContactPage({ onOpenAuth }: { onOpenAuth: () => void }) {
         path="/contact"
       />
       <div className="md:col-span-5 space-y-4">
-        <h1 className="font-display text-3xl font-extrabold text-slate-900">Contact & Support</h1>
-        <p className="text-sm text-slate-600">
+        <h1 className="font-display text-3xl font-extrabold text-slate-900 dark:text-white">Contact & Support</h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
           Need help with a listing, booking, or subscription payment? Reach our Madhya Pradesh support desk or submit a ticket.
         </p>
-        <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3 text-sm">
-          <p className="flex items-center gap-2.5 text-slate-800">
-            <Mail className="w-4 h-4 text-blue-600" />
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-3 text-sm">
+          <p className="flex items-center gap-2.5 text-slate-800 dark:text-slate-200">
+            <Mail className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             <span>{settings.supportEmail}</span>
           </p>
-          <p className="flex items-center gap-2.5 text-slate-800">
-            <Phone className="w-4 h-4 text-blue-600" />
+          <p className="flex items-center gap-2.5 text-slate-800 dark:text-slate-200">
+            <Phone className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             <span>{settings.supportPhone}</span>
           </p>
-          <p className="flex items-center gap-2.5 text-slate-800">
-            <MapPin className="w-4 h-4 text-blue-600" />
+          <p className="flex items-center gap-2.5 text-slate-800 dark:text-slate-200">
+            <MapPin className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             <span>{settings.cityFocus || 'Madhya Pradesh'}, India</span>
           </p>
         </div>
       </div>
 
       <div className="md:col-span-7">
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-          <h2 className="font-display text-lg font-bold text-slate-900">Submit Support Request / Complaint</h2>
+        <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">Submit Support Request / Complaint</h2>
           {statusMsg && (
-            <div className="p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs font-medium text-blue-800">
+            <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-xs font-medium text-blue-800 dark:text-blue-200">
               {statusMsg}
             </div>
           )}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Subject</label>
             <input
               type="text"
               required
@@ -385,11 +385,11 @@ export function ContactPage({ onOpenAuth }: { onOpenAuth: () => void }) {
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Listing verification, booking issue, or billing question"
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg"
+              className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Details</label>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Details</label>
             <textarea
               rows={4}
               required
@@ -397,13 +397,13 @@ export function ContactPage({ onOpenAuth }: { onOpenAuth: () => void }) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe your request clearly..."
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg"
+              className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
             />
           </div>
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
           >
             <Send className="w-4 h-4" />
             {firebaseUser ? (submitting ? 'Submitting...' : 'Submit Ticket') : 'Sign In to Submit Ticket'}

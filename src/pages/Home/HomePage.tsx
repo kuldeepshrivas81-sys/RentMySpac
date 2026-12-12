@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   Bike,
@@ -123,7 +124,7 @@ export function HomePage({
     'Find and list rooms, PG hostels, shops, houses, flats, offices, warehouses, cycles, bikes, and tools across Madhya Pradesh with direct owner contact.';
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 dark:bg-slate-950 transition-colors">
       <SeoHead
         title={homeTitle}
         description={homeDescription}
@@ -156,16 +157,68 @@ export function HomePage({
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wider text-amber-300 mb-3">
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className="text-xs font-semibold uppercase tracking-wider text-amber-300 mb-3"
+              >
                 {settings.cityFocus || 'Madhya Pradesh'} Rental Marketplace
-              </p>
-              <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] [text-wrap:balance]">
-                <span>{t('heroTitleTop')}</span>{' '}
-                <span className="text-amber-400">{t('heroTitleHighlight')}</span>
+              </motion.p>
+
+              {/* Animated Hero Headline */}
+              <h1
+                key={`hero-title-${lang}`}
+                className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] [text-wrap:balance]"
+              >
+                <span className="inline">
+                  {t('heroTitleTop')
+                    .split(' ')
+                    .map((word, idx) => (
+                      <motion.span
+                        key={`top-${idx}-${word}`}
+                        initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }}
+                        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                        transition={{
+                          duration: 0.52,
+                          delay: 0.08 + idx * 0.08,
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        className="inline-block mr-[0.26em] text-white"
+                      >
+                        {word}
+                      </motion.span>
+                    ))}
+                </span>{' '}
+                <span className="inline">
+                  {t('heroTitleHighlight')
+                    .split(' ')
+                    .map((word, idx) => (
+                      <motion.span
+                        key={`hl-${idx}-${word}`}
+                        initial={{ opacity: 0, y: 24, scale: 0.96, filter: 'blur(6px)' }}
+                        animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                        transition={{
+                          duration: 0.56,
+                          delay: 0.36 + idx * 0.085,
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        className="inline-block mr-[0.26em] hero-accent-shimmer"
+                      >
+                        {word}
+                      </motion.span>
+                    ))}
+                </span>
               </h1>
-              <p className="mt-4 text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
+
+              <motion.p
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-4 text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed"
+              >
                 {lang === 'hi' ? settings.taglineHi || t('heroSubtitle') : settings.taglineEn || t('heroSubtitle')}
-              </p>
+              </motion.p>
 
               {/* Trust Highlights */}
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm font-medium text-slate-100">
@@ -183,10 +236,10 @@ export function HomePage({
                 </span>
               </div>
 
-              {/* Search Bar Card — clean 12-col layout with zero button overflow */}
+              {/* Search Bar Card — clean 12-col layout with dark mode support */}
               <form
                 onSubmit={handleHeroSearch}
-                className="mt-7 bg-white rounded-2xl p-3 shadow-xl border border-slate-200/80 text-slate-900 overflow-hidden"
+                className="mt-7 bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-xl border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 overflow-hidden transition-colors"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
                   <div className="lg:col-span-3 min-w-0">
@@ -194,7 +247,7 @@ export function HomePage({
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
                       aria-label="Property Category"
-                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
                     >
                       <option value="all">{t('allProperties')}</option>
                       {categories.map((c) => (
@@ -213,7 +266,7 @@ export function HomePage({
                       onChange={(e) => setLocationQuery(e.target.value)}
                       placeholder={t('locationPlaceholder')}
                       list="hero-mp-districts"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
                     />
                     <datalist id="hero-mp-districts">
                       {MP_DISTRICTS.map((d) => (
@@ -229,7 +282,7 @@ export function HomePage({
                       value={minRent}
                       onChange={(e) => setMinRent(e.target.value)}
                       placeholder={t('minRent')}
-                      className="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600"
                     />
                     <input
                       type="number"
@@ -237,14 +290,14 @@ export function HomePage({
                       value={maxRent}
                       onChange={(e) => setMaxRent(e.target.value)}
                       placeholder={t('maxRent')}
-                      className="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-600"
                     />
                   </div>
 
                   <div className="lg:col-span-2 min-w-0">
                     <button
                       type="submit"
-                      className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors whitespace-nowrap"
+                      className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold transition-all whitespace-nowrap"
                     >
                       <Search className="w-4 h-4 shrink-0" />
                       <span>{t('searchBtn')}</span>
@@ -355,13 +408,13 @@ export function HomePage({
       {/* BROWSE BY CATEGORY */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         <div className="flex items-center justify-between gap-4 mb-6">
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
             {t('browseCategory')}
           </h2>
           <button
             type="button"
             onClick={() => onSearchSubmit({ ...INITIAL_FILTERS })}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 whitespace-nowrap"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 whitespace-nowrap"
           >
             <span>{t('viewAll')}</span>
             <ArrowRight className="w-4 h-4" />
@@ -380,13 +433,13 @@ export function HomePage({
                   setCategory(cat.slug);
                   onSearchSubmit({ ...INITIAL_FILTERS, category: cat.slug });
                 }}
-                className={`group bg-white rounded-xl border overflow-hidden transition-all text-center flex flex-col ${
+                className={`group bg-white dark:bg-slate-900 rounded-xl border overflow-hidden transition-all duration-150 text-center flex flex-col active:scale-[0.97] ${
                   isSelected
                     ? 'scale-[1.04] ring-2 ring-blue-600 border-blue-600 shadow-md z-10'
-                    : 'border-slate-200 hover:border-blue-500 hover:shadow-sm'
+                    : 'border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-400 hover:ring-2 hover:ring-blue-500/20 hover:shadow-md'
                 }`}
               >
-                <div className="aspect-[4/3] bg-slate-100 overflow-hidden relative">
+                <div className="aspect-[4/3] bg-slate-100 dark:bg-slate-800 overflow-hidden relative">
                   <img
                     src={photoSrc}
                     alt={lang === 'hi' ? cat.nameHi : cat.nameEn}
@@ -399,7 +452,7 @@ export function HomePage({
                   )}
                 </div>
                 <div className="px-2 py-2.5">
-                  <p className="text-xs font-bold text-slate-800 truncate">
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 truncate transition-colors">
                     {lang === 'hi' ? cat.nameHi : cat.nameEn}
                   </p>
                 </div>
@@ -535,13 +588,13 @@ export function HomePage({
       {/* FEATURED RENTALS (Live Firestore Active Approved Properties) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
         <div className="flex items-center justify-between gap-4 mb-6">
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
             {t('featuredRentals')}
           </h2>
           <button
             type="button"
             onClick={() => onSearchSubmit({ ...INITIAL_FILTERS })}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 whitespace-nowrap"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 whitespace-nowrap"
           >
             <span>{t('viewAll')}</span>
             <ArrowRight className="w-4 h-4" />
@@ -551,16 +604,16 @@ export function HomePage({
         {loadingProperties ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[1, 2, 3].map((idx) => (
-              <div key={idx} className="bg-white rounded-xl border border-slate-200 h-80 animate-pulse" />
+              <div key={idx} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 h-80 animate-pulse" />
             ))}
           </div>
         ) : featuredList.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center">
-            <Building2 className="w-10 h-10 text-blue-600 mx-auto mb-3" />
-            <h3 className="font-display text-lg font-bold text-slate-900">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 sm:p-10 text-center">
+            <Building2 className="w-10 h-10 text-blue-600 dark:text-blue-400 mx-auto mb-3" />
+            <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
               {t('noListingsTitle')}
             </h3>
-            <p className="mt-1.5 text-sm text-slate-600 max-w-xl mx-auto">
+            <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
               {t('noListingsBody')}
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -574,7 +627,7 @@ export function HomePage({
               <button
                 type="button"
                 onClick={() => onSearchSubmit({ ...INITIAL_FILTERS })}
-                className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50"
+                className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 {t('navProperties')}
               </button>
@@ -598,7 +651,7 @@ export function HomePage({
       {/* RECENTLY ADDED PROPERTIES */}
       {recentList.length > 3 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 mb-6">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-6">
             {t('recentlyAdded')}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -616,14 +669,14 @@ export function HomePage({
       )}
 
       {/* POPULAR LOCATIONS IN MADHYA PRADESH */}
-      <section className="bg-white border-y border-slate-200 py-12">
+      <section className="bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800 py-12 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
             <div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
                 {t('popularLocations')}
               </h2>
-              <p className="text-sm text-slate-600 mt-1">
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
                 Explore rooms, shops, houses, flats, offices, and warehouses across major Madhya Pradesh hubs.
               </p>
             </div>
@@ -634,13 +687,13 @@ export function HomePage({
                 key={loc.locationId}
                 type="button"
                 onClick={() => onSearchSubmit({ ...INITIAL_FILTERS, district: loc.district })}
-                className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-blue-50 hover:border-blue-300 text-left transition-colors"
+                className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 hover:bg-blue-50 dark:hover:bg-blue-500/15 hover:border-blue-400 dark:hover:border-blue-500/50 hover:ring-2 hover:ring-blue-500/15 active:scale-[0.98] text-left transition-all"
               >
-                <p className="font-display text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-blue-600 shrink-0" />
+                <p className="font-display text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                   {loc.city}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">{loc.district} District, MP</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{loc.district} District, MP</p>
               </button>
             ))}
           </div>
@@ -649,51 +702,51 @@ export function HomePage({
 
       {/* HOW IT WORKS & BENEFITS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
-          <h2 className="font-display text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-blue-600" />
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8">
+          <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+            <Building2 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             {t('benefitsOwners')}
           </h2>
-          <ul className="space-y-3 text-sm text-slate-600">
+          <ul className="space-y-3 text-sm text-slate-600 dark:text-slate-300">
             <li className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
               <span>Multi-step property publishing with up to 15 high-resolution property photographs.</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
               <span>Affordable listing subscriptions starting at ₹49 for 7 days, ₹149 for 30 days, and ₹349 for 90 days.</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
               <span>Manage booking requests, tenant enquiries, and real-time chat from one Owner Dashboard.</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
               <span>Privacy controls keep your personal mobile number hidden until you choose to share it.</span>
             </li>
           </ul>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
-          <h2 className="font-display text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <KeyRound className="w-5 h-5 text-blue-600" />
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8">
+          <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+            <KeyRound className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             {t('benefitsTenants')}
           </h2>
-          <ul className="space-y-3 text-sm text-slate-600">
+          <ul className="space-y-3 text-sm text-slate-600 dark:text-slate-300">
             <li className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
               <span>Filter properties across all MP districts by rent budget, bedrooms, furnishing, and move-in date.</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
               <span>Every public listing undergoes admin review before appearing on the marketplace.</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
               <span>Save favourites, track recently viewed spaces, send enquiries, and monitor booking status live.</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
               <span>Direct in-app messaging with property owners without broker commissions.</span>
             </li>
           </ul>
@@ -778,24 +831,24 @@ export function HomePage({
 
       {/* FAQ SECTION */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 py-14">
-        <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 text-center mb-8">
+        <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white text-center mb-8">
           {t('faqTitle')}
         </h2>
         <div className="space-y-3">
           {FAQS.map((item, idx) => {
             const isOpen = openFaqIndex === idx;
             return (
-              <div key={item.q} className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+              <div key={item.q} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left font-semibold text-sm text-slate-900 hover:bg-slate-50"
+                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left font-semibold text-sm text-slate-900 dark:text-slate-100 hover:bg-blue-50/50 dark:hover:bg-slate-800/80 transition-colors"
                 >
                   <span>{item.q}</span>
-                  <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 text-slate-500 dark:text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {isOpen && (
-                  <div className="px-5 pb-4 text-sm text-slate-600 border-t border-slate-100 pt-3">
+                  <div className="px-5 pb-4 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-3">
                     {item.a}
                   </div>
                 )}
@@ -805,43 +858,43 @@ export function HomePage({
         </div>
       </section>
 
-      {/* BOTTOM CAPABILITY STRIP (Inspired by Reference Footer Strip) */}
-      <section className="bg-white border-t border-slate-200 py-8">
+      {/* BOTTOM CAPABILITY STRIP */}
+      <section className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-8 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-900">Multiple Payment Options</p>
-              <p className="text-xs text-slate-500">UPI, Cards, Net Banking, Wallets via Razorpay</p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">Multiple Payment Options</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">UPI, Cards, Net Banking, Wallets via Razorpay</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
               <UploadCloud className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-900">Upload Property Photos Easily</p>
-              <p className="text-xs text-slate-500">Up to 15 validated photos with cover control</p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">Upload Property Photos Easily</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Up to 15 validated photos with cover control</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-900">Secure & Role-Based Access</p>
-              <p className="text-xs text-slate-500">Dedicated Owner, Tenant & Admin portals</p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">Secure & Role-Based Access</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Dedicated Owner, Tenant & Admin portals</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
               <Headphones className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-900">Madhya Pradesh Support</p>
-              <p className="text-xs text-slate-500">{settings.supportPhone} · {settings.supportEmail}</p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">Madhya Pradesh Support</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{settings.supportPhone} · {settings.supportEmail}</p>
             </div>
           </div>
         </div>

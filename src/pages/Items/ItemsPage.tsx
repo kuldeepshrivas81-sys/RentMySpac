@@ -700,10 +700,10 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
         <button
           type="button"
           onClick={() => setSelectedCategory('all')}
-          className={`p-3 rounded-xl border text-center flex flex-col items-center justify-center gap-1.5 transition-all ${
+          className={`p-3 rounded-xl border text-center flex flex-col items-center justify-center gap-1.5 transition-all active:scale-95 ${
             selectedCategory === 'all'
               ? 'scale-[1.04] ring-2 ring-blue-600 border-blue-600 bg-blue-600 text-white shadow-md z-10'
-              : 'bg-white border-slate-200 text-slate-800 hover:border-blue-400'
+              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-blue-400 dark:hover:border-blue-500'
           }`}
         >
           <Package className="w-5 h-5" />
@@ -717,13 +717,13 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
               key={cat.slug}
               type="button"
               onClick={() => setSelectedCategory(cat.slug)}
-              className={`rounded-xl border overflow-hidden text-center flex flex-col transition-all ${
+              className={`rounded-xl border overflow-hidden text-center flex flex-col transition-all active:scale-95 ${
                 isSelected
-                  ? 'scale-[1.04] ring-2 ring-blue-600 border-blue-600 bg-blue-50 shadow-md z-10'
-                  : 'bg-white border-slate-200 hover:border-blue-400'
+                  ? 'scale-[1.04] ring-2 ring-blue-600 border-blue-600 bg-blue-50 dark:bg-blue-950/60 shadow-md z-10'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500'
               }`}
             >
-              <div className="aspect-[16/10] w-full bg-slate-100 overflow-hidden relative">
+              <div className="aspect-[16/10] w-full bg-slate-100 dark:bg-slate-800 overflow-hidden relative">
                 <img
                   src={resolveItemPhoto(cat.slug)}
                   alt={cat.labelEn}
@@ -736,7 +736,7 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
                 )}
               </div>
               <div className="p-2">
-                <p className="text-[11px] font-bold text-slate-900 truncate">
+                <p className="text-[11px] font-bold text-slate-900 dark:text-slate-100 truncate">
                   {lang === 'hi' ? cat.labelHi : cat.labelEn}
                 </p>
               </div>
@@ -746,7 +746,7 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
       </div>
 
       {/* SEARCH & OCCUPANCY FILTER BAR */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col md:flex-row items-stretch md:items-center gap-3">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col md:flex-row items-stretch md:items-center gap-3">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -754,14 +754,14 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search cycle, bike, Activa, drill, camera, tent, locality..."
-            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
           />
         </div>
 
         <select
           value={selectedDistrict}
           onChange={(e) => setSelectedDistrict(e.target.value)}
-          className="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50"
+          className="px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
         >
           <option value="all">All MP Districts</option>
           {MP_DISTRICTS.map((d) => (
@@ -783,10 +783,10 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
                 key={opt.key}
                 type="button"
                 onClick={() => setAvailabilityFilter(opt.key)}
-                className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all whitespace-nowrap ${
+                className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all active:scale-95 whitespace-nowrap ${
                   active
                     ? 'scale-[1.03] ring-2 ring-blue-600 bg-blue-600 text-white border-blue-600'
-                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
                 }`}
               >
                 {opt.label}
@@ -800,12 +800,12 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-80 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+            <div key={i} className="h-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse" />
           ))}
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto">
             {category === 'tools' ? (
               <Wrench className="w-6 h-6" />
             ) : category === 'electronics' ? (
@@ -814,10 +814,10 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
               <Bike className="w-6 h-6" />
             )}
           </div>
-          <h3 className="font-display text-lg font-bold text-slate-900">
+          <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
             {lang === 'hi' ? 'अभी कोई रेंटल आइटम उपलब्ध नहीं है' : 'No rental items listed yet in this filter'}
           </h3>
-          <p className="text-sm text-slate-600 max-w-md mx-auto">
+          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
             {lang === 'hi'
               ? 'अपनी साइकिल, बाइक, ड्रिल मशीन, कैमरा या कोई भी सामान किराए पर देने के लिए ऊपर "आइटम किराए पर लिस्ट करें" पर क्लिक करें।'
               : 'Be the first in your MP city to list a cycle, bike, scooter, power tool, camera, or event item for rent!'}
@@ -849,10 +849,10 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
             return (
               <article
                 key={item.itemId}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md hover:border-blue-400 dark:hover:border-blue-500 transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+                  <div className="relative aspect-[4/3] bg-slate-100 dark:bg-slate-800 overflow-hidden">
                     <img src={imgSrc} alt={item.title} className="w-full h-full object-cover" />
                     <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
                       <span
@@ -870,40 +870,40 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
 
                   <div className="p-4 space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-display text-base font-bold text-slate-900 line-clamp-1">
+                      <h3 className="font-display text-base font-bold text-slate-900 dark:text-white line-clamp-1">
                         {item.title}
                       </h3>
-                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 shrink-0 capitalize">
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0 capitalize">
                         {item.condition.replace('_', ' ')}
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-600 flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <p className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                       {item.locality}, {item.city}, {item.district}
                     </p>
 
                     <div className="flex items-baseline gap-2 pt-1">
-                      <span className="text-xl font-extrabold text-blue-600 tabular-nums">
+                      <span className="text-xl font-extrabold text-blue-600 dark:text-blue-400 tabular-nums">
                         ₹{item.dailyRentInr.toLocaleString('en-IN')}
                       </span>
-                      <span className="text-xs text-slate-500 font-medium">/ Day</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">/ Day</span>
                       {item.weeklyRentInr ? (
-                        <span className="text-[11px] text-slate-500 ml-auto tabular-nums">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 ml-auto tabular-nums">
                           ₹{item.weeklyRentInr.toLocaleString('en-IN')}/wk
                         </span>
                       ) : null}
                     </div>
 
-                    <p className="text-xs text-slate-600 line-clamp-2">{item.description}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">{item.description}</p>
 
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                       <span className="inline-flex items-center gap-1">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                         Deposit ₹{item.securityDepositInr.toLocaleString('en-IN')}
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <Truck className="w-3.5 h-3.5 text-blue-600" />
+                        <Truck className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                         {item.deliveryOption === 'delivery_available' ? 'Delivery Available' : 'Self Pickup'}
                       </span>
                     </div>
@@ -960,22 +960,22 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleBookItemSubmit}
-            className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-2xl"
+            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display text-lg font-bold text-slate-900">
+              <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
                 Request Item Rental
               </h3>
-              <button type="button" onClick={() => setBookingItem(null)} className="p-1 text-slate-500">
+              <button type="button" onClick={() => setBookingItem(null)} className="p-1 text-slate-500 dark:text-slate-400">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <p className="text-xs text-slate-600">
-              Item: <strong>{bookingItem.title}</strong> · ₹{bookingItem.dailyRentInr}/day (Deposit ₹{bookingItem.securityDepositInr})
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Item: <strong className="text-slate-900 dark:text-white">{bookingItem.title}</strong> · ₹{bookingItem.dailyRentInr}/day (Deposit ₹{bookingItem.securityDepositInr})
             </p>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   <Calendar className="w-3.5 h-3.5 inline mr-1" />
                   Start Date
                 </label>
@@ -984,11 +984,11 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
                   required
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                  className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Days</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Days</label>
                 <input
                   type="number"
                   min={1}
@@ -996,18 +996,18 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
                   required
                   value={durationDays}
                   onChange={(e) => setDurationDays(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl tabular-nums"
+                  className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 tabular-nums"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Message to Owner</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Message to Owner</label>
               <textarea
                 rows={3}
                 value={bookingMessage}
                 onChange={(e) => setBookingMessage(e.target.value)}
                 placeholder="Pickup time, purpose, or ID verification note..."
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+                className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
               />
             </div>
             <button

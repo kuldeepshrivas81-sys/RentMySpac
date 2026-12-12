@@ -102,18 +102,18 @@ export function MapExplorerPage({
       />
 
       {/* Page Header & Availability Quick Filter Strip */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4 transition-colors">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight flex items-center gap-2">
-              <MapPin className="w-6 h-6 text-blue-600 shrink-0" />
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white tracking-tight flex items-center gap-2">
+              <MapPin className="w-6 h-6 text-blue-600 dark:text-blue-400 shrink-0" />
               <span>
                 {lang === 'hi'
                   ? 'लाइव रेंटल उपलब्धता मैप'
                   : 'Live Rental Availability Map'}
               </span>
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
               {lang === 'hi'
                 ? 'शहर और मोहल्ले के हिसाब से देखें कि कौन सा रूम, मकान या दुकान खाली है, जल्द खाली होने वाला है या बुक है।'
                 : 'Spot every listed room, home, shop, flat, and commercial space across Madhya Pradesh — color & icon coded by real-time occupancy.'}
@@ -127,8 +127,8 @@ export function MapExplorerPage({
               onClick={() => onFiltersChange({ ...filters, availability: 'all' })}
               className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all tabular-nums ${
                 filters.availability === 'all'
-                  ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  ? 'bg-slate-900 dark:bg-blue-600 text-white border-slate-900 dark:border-blue-500 shadow-sm'
+                  : 'bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
             >
               {lang === 'hi' ? 'सभी' : 'All'} ({statusCounts.total})
@@ -140,7 +140,7 @@ export function MapExplorerPage({
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all tabular-nums ${
                 filters.availability === 'available'
                   ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
-                  : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                  : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30 hover:bg-emerald-100'
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -154,7 +154,7 @@ export function MapExplorerPage({
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all tabular-nums ${
                 filters.availability === 'vacating_soon'
                   ? 'bg-amber-500 text-slate-950 border-amber-600 shadow-sm'
-                  : 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100'
+                  : 'bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-300 border-amber-200 dark:border-amber-500/30 hover:bg-amber-100'
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
@@ -168,7 +168,7 @@ export function MapExplorerPage({
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all tabular-nums ${
                 filters.availability === 'rented'
                   ? 'bg-rose-600 text-white border-rose-700 shadow-sm'
-                  : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
+                  : 'bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-500/30 hover:bg-rose-100'
               }`}
             >
               <Lock className="w-3.5 h-3.5" />
@@ -179,7 +179,7 @@ export function MapExplorerPage({
         </div>
 
         {/* Filter Controls Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2 border-t border-slate-100">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
           <div className="relative lg:col-span-5">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -191,7 +191,7 @@ export function MapExplorerPage({
                   ? 'एरिया, मोहल्ला, दुकान या रूम खोजें (जैसे लश्कर, विजय नगर)...'
                   : 'Search locality, area, room or shop (e.g. Lashkar, Vijay Nagar)...'
               }
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
             />
           </div>
 
@@ -199,7 +199,7 @@ export function MapExplorerPage({
             <select
               value={filters.district}
               onChange={(e) => handleSelectDistrict(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
             >
               <option value="">{lang === 'hi' ? 'सभी म.प्र. शहर / जिले' : 'All MP Cities / Districts'}</option>
               {MP_DISTRICTS.map((dist) => (
@@ -214,7 +214,7 @@ export function MapExplorerPage({
             <select
               value={filters.category}
               onChange={(e) => onFiltersChange({ ...filters, category: e.target.value })}
-              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
             >
               <option value="">{lang === 'hi' ? 'सभी श्रेणियां (कमरा, दुकान, घर)' : 'All Categories (Room, Shop, Home)'}</option>
               {DEFAULT_CATEGORIES.map((cat) => (
@@ -233,7 +233,7 @@ export function MapExplorerPage({
                 onFiltersChange(INITIAL_FILTERS);
                 setSelectedPropertyId(null);
               }}
-              className="w-full inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed"
               title="Reset filters"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -259,32 +259,32 @@ export function MapExplorerPage({
         </div>
 
         {/* Synchronized Sidebar Listing Column */}
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col lg:max-h-[722px]">
-          <div className="px-4 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col lg:max-h-[722px]">
+          <div className="px-4 py-3.5 bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-sm font-bold text-slate-900">
+              <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white">
                 {lang === 'hi' ? 'मैप पर लिस्टेड प्रॉपर्टी' : 'Spaces on Map'}
               </h2>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 {visibleProperties.length}{' '}
                 {lang === 'hi' ? 'परिणाम (पिन देखने के लिए क्लिक करें)' : 'results — click any card to locate pin'}
               </p>
             </div>
             {filters.district && (
-              <span className="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-[11px] font-bold">
+              <span className="px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 text-[11px] font-bold">
                 {filters.district}
               </span>
             )}
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100 p-2 space-y-2">
+          <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 p-2 space-y-2">
             {visibleProperties.length === 0 ? (
               <div className="py-12 px-4 text-center space-y-2">
-                <MapPin className="w-8 h-8 text-slate-300 mx-auto" />
-                <p className="font-display text-sm font-bold text-slate-800">
+                <MapPin className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
+                <p className="font-display text-sm font-bold text-slate-800 dark:text-slate-200">
                   {lang === 'hi' ? 'कोई प्रॉपर्टी नहीं मिली' : 'No matching spaces found'}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {lang === 'hi'
                     ? 'अन्य शहर या स्थिति (खाली / जल्द खाली / बुक) चुनकर देखें।'
                     : 'Try switching city, category, or status filter.'}
@@ -305,17 +305,17 @@ export function MapExplorerPage({
                   <div
                     key={property.propertyId}
                     onClick={() => setSelectedPropertyId(property.propertyId)}
-                    className={`rounded-xl border p-3 transition-all cursor-pointer ${
+                    className={`rounded-xl border p-3 transition-all cursor-pointer active:scale-[0.99] ${
                       isSelected
-                        ? 'bg-blue-50/70 border-blue-400 ring-2 ring-blue-500/20'
-                        : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70'
+                        ? 'bg-blue-50/70 dark:bg-blue-500/15 border-blue-400 dark:border-blue-500 ring-2 ring-blue-500/20'
+                        : 'bg-white dark:bg-slate-950/70 border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500/50 hover:bg-slate-50/70 dark:hover:bg-slate-800/70'
                     }`}
                   >
                     <div className="flex gap-3">
                       <img
                         src={thumb}
                         alt={property.title}
-                        className="w-20 h-20 rounded-lg object-cover bg-slate-100 shrink-0"
+                        className="w-20 h-20 rounded-lg object-cover bg-slate-100 dark:bg-slate-800 shrink-0"
                         loading="lazy"
                       />
                       <div className="min-w-0 flex-1 space-y-1">
@@ -346,12 +346,12 @@ export function MapExplorerPage({
                           </button>
                         </div>
 
-                        <h3 className="font-display text-xs font-bold text-slate-900 line-clamp-1">
+                        <h3 className="font-display text-xs font-bold text-slate-900 dark:text-white line-clamp-1">
                           {property.title}
                         </h3>
 
-                        <p className="text-[11px] text-slate-600 flex items-center gap-1 line-clamp-1">
-                          <MapPin className="w-3 h-3 text-blue-600 shrink-0" />
+                        <p className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1 line-clamp-1">
+                          <MapPin className="w-3 h-3 text-blue-600 dark:text-blue-400 shrink-0" />
                           <span>
                             {property.locality}, {property.district}
                           </span>
@@ -359,13 +359,13 @@ export function MapExplorerPage({
 
                         <div className="flex items-center justify-between pt-1">
                           <div className="flex items-baseline gap-1">
-                            <span className="font-mono text-sm font-extrabold text-slate-950">
+                            <span className="font-mono text-sm font-extrabold text-slate-950 dark:text-white">
                               ₹{property.monthlyRent.toLocaleString('en-IN')}
                             </span>
-                            <span className="text-[10px] text-slate-500">/mo</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400">/mo</span>
                           </div>
 
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400">
                             {resolved.isExactPin
                               ? lang === 'hi'
                                 ? 'सटीक पिन'
@@ -378,8 +378,8 @@ export function MapExplorerPage({
                       </div>
                     </div>
 
-                    <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                    <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                         {property.category.replace('_', ' ')}
                         {property.areaSqFt > 0 ? ` • ${property.areaSqFt} sq.ft` : ''}
                       </span>
@@ -389,7 +389,7 @@ export function MapExplorerPage({
                           e.stopPropagation();
                           onViewProperty(property.propertyId);
                         }}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-800"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
                       >
                         <span>{lang === 'hi' ? 'विवरण देखें' : 'View Details'}</span>
                         <ArrowRight className="w-3 h-3" />

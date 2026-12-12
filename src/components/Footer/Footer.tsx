@@ -28,8 +28,15 @@ export function Footer({ onNavigate, onSelectLocation }: FooterProps) {
               <path d="M8 14V29H28V14" stroke="#60A5FA" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
               <rect x="14" y="19" width="8" height="10" rx="1.5" fill="#FACC15" />
             </svg>
-            <span className="font-display text-lg font-bold text-white">
-              {settings.brandName || 'RentMySpace'}
+            <span className="font-brand text-xl font-extrabold tracking-[-0.02em] text-white">
+              {(settings.brandName || 'RentMySpace').trim().toLowerCase() === 'rentmyspace' ? (
+                <>
+                  <span className="text-white">Rent</span>
+                  <span className="text-sky-400">MySpace</span>
+                </>
+              ) : (
+                settings.brandName || 'RentMySpace'
+              )}
             </span>
           </div>
           <p className="text-sm text-slate-400 leading-relaxed">
