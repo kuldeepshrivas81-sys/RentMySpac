@@ -1,0 +1,615 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Profile",
+      "description": "Public display profile and role binding for a RentMySpace user (non-PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["tenant", "owner", "admin"] },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "district": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "isBlocked": { "type": "boolean" },
+        "showPhonePublicly": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "isBlocked", "showPhonePublicly", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "PII-isolated private contact information for a user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "whatsappNumber": { "type": "string", "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Authoritative admin membership record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "Property": {
+      "title": "Property",
+      "description": "Rental space listing across Madhya Pradesh.",
+      "type": "object",
+      "properties": {
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "category": { "type": "string", "enum": ["rooms", "pg_hostels", "shops", "houses", "flats", "offices", "commercial", "warehouses", "godowns", "others"] },
+        "propertyType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "locality": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fullAddress": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "pinCode": { "type": "string", "minLength": 6, "maxLength": 6 },
+        "monthlyRent": { "type": "number" },
+        "securityDeposit": { "type": "number" },
+        "areaSqFt": { "type": "number" },
+        "bedrooms": { "type": "number" },
+        "bathrooms": { "type": "number" },
+        "furnishing": { "type": "string", "enum": ["unfurnished", "semi_furnished", "fully_furnished"] },
+        "floorNumber": { "type": "string", "maxLength": 30 },
+        "parking": { "type": "string", "enum": ["none", "two_wheeler", "four_wheeler", "both"] },
+        "availableFrom": { "type": "string", "maxLength": 30 },
+        "preferredTenant": { "type": "string", "enum": ["any", "family", "bachelors", "students", "business"] },
+        "facilities": { "type": "array" },
+        "galleryUrls": { "type": "array" },
+        "coverImageUrl": { "type": "string", "maxLength": 600 },
+        "imageCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "pending_approval", "approved", "rejected", "active", "rented", "expired", "suspended"] },
+        "occupancyStatus": { "type": "string", "enum": ["available", "vacating_soon", "rented"] },
+        "vacatingDate": { "type": "string", "maxLength": 30 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "rejectionReason": { "type": "string", "maxLength": 400 },
+        "verifiedBadge": { "type": "boolean" },
+        "subscriptionPlanId": { "type": "string", "maxLength": 64 },
+        "subscriptionExpiresAt": { "type": "string", "maxLength": 40 },
+        "isFeaturedTop": { "type": "boolean" },
+        "featuredExtraChargeInr": { "type": "number" },
+        "featuredExpiresAt": { "type": "string", "maxLength": 40 },
+        "featuredPaymentId": { "type": "string", "maxLength": 128 },
+        "listedOnBehalfOfOwner": { "type": "boolean" },
+        "listedByName": { "type": "string", "maxLength": 100 },
+        "assistedOwnerName": { "type": "string", "maxLength": 100 },
+        "listingServiceChargeInr": { "type": "number" },
+        "serviceChargePaid": { "type": "boolean" },
+        "serviceChargeNotes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["propertyId", "ownerId", "ownerName", "title", "description", "category", "propertyType", "state", "district", "city", "locality", "fullAddress", "pinCode", "monthlyRent", "securityDeposit", "areaSqFt", "bedrooms", "bathrooms", "furnishing", "parking", "availableFrom", "preferredTenant", "facilities", "galleryUrls", "imageCount", "status", "approvalStatus", "verifiedBadge", "createdAt", "updatedAt"]
+    },
+    "PropertyContact": {
+      "title": "PropertyContact",
+      "description": "PII-isolated property owner contact phone and WhatsApp, revealed only to owner, admin, or paying unlocked tenants.",
+      "type": "object",
+      "properties": {
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 25 },
+        "whatsappNumber": { "type": "string", "maxLength": 25 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["propertyId", "ownerId", "ownerName", "phone", "updatedAt"]
+    },
+    "ContactUnlock": {
+      "title": "ContactUnlock",
+      "description": "Verified tenant payment entitlement unlocking owner contact details for a property.",
+      "type": "object",
+      "properties": {
+        "unlockId": { "type": "string", "minLength": 3, "maxLength": 260 },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "propertyTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "amountInr": { "type": "number" },
+        "paymentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["unlockId", "tenantId", "propertyId", "propertyTitle", "ownerId", "amountInr", "paymentId", "createdAt"]
+    },
+    "AssistedListingRequest": {
+      "title": "AssistedListingRequest",
+      "description": "Owner request for team/third-party assisted property listing with tracked service charge.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "requesterUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "ownerPhone": { "type": "string", "minLength": 6, "maxLength": 25 },
+        "category": { "type": "string", "enum": ["rooms", "pg_hostels", "shops", "houses", "flats", "offices", "commercial", "warehouses", "godowns", "others"] },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "locality": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "expectedRentInr": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "quotedFeeInr": { "type": "number" },
+        "chargedFeeInr": { "type": "number" },
+        "feePaid": { "type": "boolean" },
+        "listedPropertyId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "listed", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "requesterUid", "ownerName", "ownerPhone", "category", "district", "city", "locality", "expectedRentInr", "quotedFeeInr", "status", "createdAt", "updatedAt"]
+    },
+    "PropertyImage": {
+      "title": "PropertyImage",
+      "description": "Metadata for an uploaded property photograph.",
+      "type": "object",
+      "properties": {
+        "imageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "url": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "storagePath": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/jpg", "image/png", "image/webp"] },
+        "sizeBytes": { "type": "number" },
+        "isCover": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["imageId", "propertyId", "ownerId", "url", "storagePath", "fileName", "mimeType", "sizeBytes", "isCover", "sortOrder", "createdAt"]
+    },
+    "PropertyCategory": {
+      "title": "PropertyCategory",
+      "description": "Configurable rental property category.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "nameHi": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categoryId", "nameEn", "nameHi", "slug", "isActive", "sortOrder", "updatedAt"]
+    },
+    "Location": {
+      "title": "Location",
+      "description": "Madhya Pradesh district and city coverage item.",
+      "type": "object",
+      "properties": {
+        "locationId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "state": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "isPopular": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["locationId", "state", "district", "city", "isPopular", "isActive", "updatedAt"]
+    },
+    "SubscriptionPlan": {
+      "title": "SubscriptionPlan",
+      "description": "Admin-managed listing subscription plan including Free Basic and paid tiers.",
+      "type": "object",
+      "properties": {
+        "planId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "priceInr": { "type": "number" },
+        "durationDays": { "type": "number" },
+        "maxImages": { "type": "number" },
+        "description": { "type": "string", "maxLength": 300 },
+        "isFree": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["planId", "name", "priceInr", "durationDays", "maxImages", "isActive", "sortOrder", "updatedAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Listing subscription entitlement linked to a free plan or verified payment.",
+      "type": "object",
+      "properties": {
+        "subscriptionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "planName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "amountInr": { "type": "number" },
+        "durationDays": { "type": "number" },
+        "topBoostIncluded": { "type": "boolean" },
+        "topBoostChargeInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "active", "expired", "cancelled", "failed"] },
+        "paymentId": { "type": "string", "maxLength": 128 },
+        "startsAt": { "type": "string", "maxLength": 40 },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subscriptionId", "ownerId", "propertyId", "planId", "planName", "amountInr", "durationDays", "status", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Razorpay transaction record.",
+      "type": "object",
+      "properties": {
+        "paymentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subscriptionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "planId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "purpose": { "type": "string", "enum": ["subscription", "contact_unlock"] },
+        "razorpayOrderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "razorpayPaymentId": { "type": "string", "maxLength": 128 },
+        "razorpaySignature": { "type": "string", "maxLength": 256 },
+        "amountInr": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR"] },
+        "method": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["created", "verified", "failed", "cancelled"] },
+        "receiptNumber": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paymentId", "ownerId", "propertyId", "subscriptionId", "planId", "razorpayOrderId", "amountInr", "currency", "status", "receiptNumber", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Tenant booking request for an approved property.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "moveInDate": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "durationMonths": { "type": "number" },
+        "monthlyRent": { "type": "number" },
+        "message": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "rejected", "cancelled", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "propertyId", "propertyTitle", "ownerId", "tenantId", "tenantName", "moveInDate", "durationMonths", "monthlyRent", "status", "createdAt", "updatedAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Tenant enquiry sent to a property owner.",
+      "type": "object",
+      "properties": {
+        "enquiryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "ownerReply": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "replied", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["enquiryId", "propertyId", "propertyTitle", "ownerId", "tenantId", "tenantName", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "Favourite": {
+      "title": "Favourite",
+      "description": "Tenant saved favourite property bookmark.",
+      "type": "object",
+      "properties": {
+        "favouriteId": { "type": "string", "minLength": 1, "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["favouriteId", "tenantId", "propertyId", "createdAt"]
+    },
+    "RecentlyViewed": {
+      "title": "RecentlyViewed",
+      "description": "Recently viewed property entry for a tenant.",
+      "type": "object",
+      "properties": {
+        "viewId": { "type": "string", "minLength": 1, "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "viewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["viewId", "tenantId", "propertyId", "viewedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct messaging thread between a tenant and a property owner.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "tenantName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "lastMessage": { "type": "string", "maxLength": 500 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "propertyId", "propertyTitle", "ownerId", "tenantId", "ownerName", "tenantName", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Single message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderRole": { "type": "string", "enum": ["tenant", "owner", "admin"] },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "conversationId", "senderId", "senderRole", "body", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification record.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["booking", "enquiry", "approval", "subscription", "payment", "system"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "linkPath": { "type": "string", "maxLength": 160 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "userId", "type", "title", "body", "isRead", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Tenant review on a property.",
+      "type": "object",
+      "properties": {
+        "reviewId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "propertyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 3, "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reviewId", "propertyId", "tenantId", "tenantName", "rating", "comment", "createdAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Support ticket or property complaint.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "propertyId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["open", "in_review", "resolved", "dismissed"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["complaintId", "userId", "userName", "subject", "description", "status", "createdAt", "updatedAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable audit log entry for administrative actions.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminEmail": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "adminId", "adminEmail", "action", "targetType", "targetId", "details", "createdAt"]
+    },
+    "WebsiteSettings": {
+      "title": "WebsiteSettings",
+      "description": "Global platform configuration editable by Admins.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "taglineEn": { "type": "string", "maxLength": 160 },
+        "taglineHi": { "type": "string", "maxLength": 200 },
+        "supportEmail": { "type": "string", "maxLength": 150 },
+        "supportPhone": { "type": "string", "maxLength": 30 },
+        "whatsappSupport": { "type": "string", "maxLength": 30 },
+        "cityFocus": { "type": "string", "maxLength": 80 },
+        "requireAdminApproval": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "topListingExtraChargeInr": { "type": "number" },
+        "contactUnlockFeeInr": { "type": "number" },
+        "assistedListingBaseFeeInr": { "type": "number" },
+        "ownerGuideVideoUrl": { "type": "string", "maxLength": 500 },
+        "tenantGuideVideoUrl": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["brandName", "taglineEn", "taglineHi", "supportEmail", "supportPhone", "cityFocus", "requireAdminApproval", "maintenanceMode", "updatedAt", "updatedBy"]
+    },
+    "RentalItem": {
+      "title": "RentalItem",
+      "description": "Rentable everyday items (cycles, bikes, power tools, cameras, furniture) across Madhya Pradesh.",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["cycle", "bike", "tools", "electronics", "furniture", "events", "others"] },
+        "condition": { "type": "string", "enum": ["like_new", "good", "used"] },
+        "district": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "locality": { "type": "string", "maxLength": 120 },
+        "dailyRentInr": { "type": "number" },
+        "weeklyRentInr": { "type": "number" },
+        "monthlyRentInr": { "type": "number" },
+        "securityDepositInr": { "type": "number" },
+        "deliveryOption": { "type": "string", "enum": ["pickup_only", "delivery_available"] },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["active", "rented", "suspended"] },
+        "occupancyStatus": { "type": "string", "enum": ["available", "rented"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemId", "ownerId", "ownerName", "title", "description", "category", "condition", "district", "city", "locality", "dailyRentInr", "securityDepositInr", "deliveryOption", "status", "occupancyStatus", "createdAt", "updatedAt"]
+    },
+    "ItemBooking": {
+      "title": "ItemBooking",
+      "description": "Booking requests for cycles, bikes, tools, and other rental items.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemTitle": { "type": "string", "maxLength": 160 },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "renterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "renterName": { "type": "string", "maxLength": 100 },
+        "startDate": { "type": "string", "maxLength": 30 },
+        "durationDays": { "type": "number" },
+        "dailyRentInr": { "type": "number" },
+        "message": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "rejected", "cancelled", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "itemId", "itemTitle", "ownerId", "renterId", "renterName", "startDate", "durationDays", "dailyRentInr", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Public user display profiles with immutable role binding unless modified by Admin."
+    },
+    "/user_private/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "PII-isolated private contact information readable only by owner or Admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Authoritative admin privileges collection."
+    },
+    "/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/Property" },
+      "description": "Rental properties across Madhya Pradesh."
+    },
+    "/rental_items/{itemId}": {
+      "schema": { "$ref": "#/entities/RentalItem" },
+      "description": "Rentable items (cycles, bikes, tools, electronics, furniture) across Madhya Pradesh."
+    },
+    "/item_bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/ItemBooking" },
+      "description": "Rental requests for cycles, bikes, tools, and equipment."
+    },
+    "/property_contacts/{propertyId}": {
+      "schema": { "$ref": "#/entities/PropertyContact" },
+      "description": "PII-isolated owner phone and WhatsApp per property."
+    },
+    "/contact_unlocks/{unlockId}": {
+      "schema": { "$ref": "#/entities/ContactUnlock" },
+      "description": "Paid tenant contact unlock entitlements."
+    },
+    "/assisted_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/AssistedListingRequest" },
+      "description": "Requests and service charge records for third-party/assisted listings."
+    },
+    "/properties/{propertyId}/images/{imageId}": {
+      "schema": { "$ref": "#/entities/PropertyImage" },
+      "description": "Ordered image metadata for a property listing."
+    },
+    "/property_categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/PropertyCategory" },
+      "description": "Platform property categories."
+    },
+    "/locations/{locationId}": {
+      "schema": { "$ref": "#/entities/Location" },
+      "description": "Supported Madhya Pradesh districts and cities."
+    },
+    "/subscription_plans/{planId}": {
+      "schema": { "$ref": "#/entities/SubscriptionPlan" },
+      "description": "Subscription tiers (Free Basic, Starter, Standard, Premium, Enterprise Pro)."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Owner property subscription records."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Razorpay transaction records."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Tenant booking requests."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Tenant enquiries to property owners."
+    },
+    "/favourites/{favouriteId}": {
+      "schema": { "$ref": "#/entities/Favourite" },
+      "description": "Saved favourite properties per tenant."
+    },
+    "/recently_viewed/{viewId}": {
+      "schema": { "$ref": "#/entities/RecentlyViewed" },
+      "description": "Recently viewed property history per tenant."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Tenant-owner direct messaging threads."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages inside a tenant-owner conversation."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app notifications per user."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Property reviews submitted by tenants."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "User complaints and support requests."
+    },
+    "/admin_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Immutable administrative audit logs."
+    },
+    "/website_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/WebsiteSettings" },
+      "description": "Global website branding and settings."
+    }
+  }
+}

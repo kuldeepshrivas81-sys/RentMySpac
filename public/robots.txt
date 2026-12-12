@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /owner-dashboard
+Disallow: /tenant-dashboard
+Disallow: /admin-dashboard

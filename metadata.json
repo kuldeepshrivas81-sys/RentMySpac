@@ -1,0 +1,6 @@
+{
+  "name": "RentMySpace",
+  "description": "Full-stack rental marketplace across Madhya Pradesh for rooms, PG/hostels, shops, houses, flats, offices, commercial spaces, warehouses, and godowns.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
