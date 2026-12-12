@@ -1,14 +1,15 @@
 import React from 'react';
-import { ArrowUp, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { ArrowUp, Lightbulb, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useSettings } from '@/src/contexts/SettingsContext';
 import { AppRoute } from '@/src/components/Navbar/Navbar';
 
 interface FooterProps {
   onNavigate: (route: AppRoute) => void;
   onSelectLocation: (district: string) => void;
+  onOpenSuggestion?: () => void;
 }
 
-export function Footer({ onNavigate, onSelectLocation }: FooterProps) {
+export function Footer({ onNavigate, onSelectLocation, onOpenSuggestion }: FooterProps) {
   const { settings } = useSettings();
 
   const mpCities = ['Gwalior', 'Bhopal', 'Indore', 'Jabalpur', 'Ujjain', 'Sagar', 'Rewa', 'Morena', 'Shivpuri'];
@@ -86,6 +87,18 @@ export function Footer({ onNavigate, onSelectLocation }: FooterProps) {
                 Contact & Support
               </button>
             </li>
+            {onOpenSuggestion && (
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenSuggestion}
+                  className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 font-medium transition-colors"
+                >
+                  <Lightbulb className="w-3.5 h-3.5 shrink-0" />
+                  <span>Give Suggestion / Advice</span>
+                </button>
+              </li>
+            )}
           </ul>
         </div>
 
@@ -116,15 +129,27 @@ export function Footer({ onNavigate, onSelectLocation }: FooterProps) {
               <Phone className="w-4 h-4 text-blue-400 shrink-0" />
               <span>{settings.supportPhone}</span>
             </p>
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors"
-            >
-              <MessageCircle className="w-4 h-4 shrink-0" />
-              <span>Chat on WhatsApp</span>
-            </a>
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors"
+              >
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                <span>Chat on WhatsApp</span>
+              </a>
+              {onOpenSuggestion && (
+                <button
+                  type="button"
+                  onClick={onOpenSuggestion}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition-colors"
+                >
+                  <Lightbulb className="w-4 h-4 shrink-0" />
+                  <span>Give Advice</span>
+                </button>
+              )}
+            </div>
           </div>
           <div className="mt-4 pt-4 border-t border-slate-800 text-xs text-slate-400 space-y-1">
             <p>Payments secured by Razorpay (UPI, Cards, Net Banking, Wallets)</p>

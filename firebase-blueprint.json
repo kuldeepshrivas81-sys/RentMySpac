@@ -504,6 +504,27 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["bookingId", "itemId", "itemTitle", "ownerId", "renterId", "renterName", "startDate", "durationDays", "dailyRentInr", "status", "createdAt", "updatedAt"]
+    },
+    "Suggestion": {
+      "title": "Suggestion",
+      "description": "Customer, tenant, item renter, or owner feedback and improvement suggestions.",
+      "type": "object",
+      "properties": {
+        "suggestionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "senderType": { "type": "string", "enum": ["tenant", "owner", "item_renter", "customer"] },
+        "category": { "type": "string", "enum": ["website_feature", "property_search", "pricing_plans", "support_safety", "new_city", "other"] },
+        "city": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "rating": { "type": "number" },
+        "status": { "type": "string", "enum": ["new", "reviewed", "planned", "implemented", "archived"] },
+        "adminReply": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["suggestionId", "userId", "userName", "senderType", "category", "title", "message", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -610,6 +631,10 @@
     "/website_settings/{settingId}": {
       "schema": { "$ref": "#/entities/WebsiteSettings" },
       "description": "Global website branding and settings."
+    },
+    "/suggestions/{suggestionId}": {
+      "schema": { "$ref": "#/entities/Suggestion" },
+      "description": "Customer, renter, and owner advice and product suggestions with admin review replies."
     }
   }
 }

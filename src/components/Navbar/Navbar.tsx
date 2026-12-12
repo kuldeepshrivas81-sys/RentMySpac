@@ -7,6 +7,7 @@ import {
   Globe,
   Home,
   LayoutDashboard,
+  Lightbulb,
   LogOut,
   MapPin,
   Menu,
@@ -40,9 +41,10 @@ interface NavbarProps {
   currentRoute: AppRoute;
   onNavigate: (route: AppRoute) => void;
   onOpenAuth: () => void;
+  onOpenSuggestion: () => void;
 }
 
-export function Navbar({ currentRoute, onNavigate, onOpenAuth }: NavbarProps) {
+export function Navbar({ currentRoute, onNavigate, onOpenAuth, onOpenSuggestion }: NavbarProps) {
   const { firebaseUser, profile, effectiveRole, notifications, logout } = useAuth();
   const { lang, toggleLang, t } = useLanguage();
   const { settings } = useSettings();
@@ -315,6 +317,19 @@ export function Navbar({ currentRoute, onNavigate, onOpenAuth }: NavbarProps) {
                       </button>
                     );
                   })}
+                  <div className="my-1 border-t border-sky-100 dark:border-slate-800" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMoreOpen(false);
+                      onOpenSuggestion();
+                    }}
+                    className="w-full flex items-center gap-2 text-left px-3 py-2 rounded-xl text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-500/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/20 transition-all duration-150 active:scale-[0.98]"
+                  >
+                    <Lightbulb className="w-3.5 h-3.5 shrink-0" />
+                    <span>{t('navSuggestions')}</span>
+                  </button>
                 </div>
               </div>
             )}
@@ -494,6 +509,19 @@ export function Navbar({ currentRoute, onNavigate, onOpenAuth }: NavbarProps) {
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              onOpenSuggestion();
+            }}
+            className="flex items-center justify-between w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-800 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-500/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/20 transition-all duration-150 active:scale-[0.98]"
+          >
+            <span className="inline-flex items-center gap-2.5">
+              <Lightbulb className="w-4 h-4 shrink-0 text-amber-500" />
+              <span>{t('navSuggestions')}</span>
+            </span>
+          </button>
           <div className="pt-2.5 mt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2">
             {firebaseUser ? (
               <>

@@ -11,6 +11,8 @@
 8. **Temporal Integrity**: All `createdAt` and `updatedAt` timestamps are enforced via `request.time`. `createdAt` and owner/author IDs are immutable after creation.
 9. **Audit Log Immutability**: `/admin_logs/{logId}` can only be created by `isAdmin()`, and updates/deletes are unconditionally forbidden.
 
+10. **Customer & Renter Suggestions Integrity**: Signed-in email-verified users may submit suggestions to `/suggestions/{suggestionId}` strictly with `userId == request.auth.uid`, `status == 'new'`, and without `adminReply`. Users can read/list only their own suggestions (`resource.data.userId == request.auth.uid`) or delete their own suggestion; only `isAdmin()` can update `status` and `adminReply`.
+
 ## 2. The "Dirty Dozen" Adversarial Payloads
 1. **Self-Admin Escalation**: Creating `/profiles/attacker` with `{ "role": "admin", ... }` -> DENIED.
 2. **Role Mutation on Update**: Updating `/profiles/user1` with `{ "role": "admin" }` -> DENIED.
@@ -24,3 +26,5 @@
 10. **Terminal Booking Re-opening**: Tenant updating a `'cancelled'` booking back to `'pending'` -> DENIED by terminal state guard.
 11. **Backdated Timestamp Spoofing**: Creating `/enquiries/enq1` with `createdAt` set to 2020-01-01 instead of `request.time` -> DENIED.
 12. **Audit Log Tampering**: Admin or user attempting to `update` or `delete` `/admin_logs/log1` -> DENIED.
+13. **Suggestion Status / AdminReply Spoofing**: Non-admin creating `/suggestions/sug1` with `{ "status": "implemented", "adminReply": "Approved" }` or updating another user's suggestion -> DENIED.
+

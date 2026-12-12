@@ -26,6 +26,7 @@ import { TenantDashboard } from '@/src/pages/TenantDashboard/TenantDashboard';
 import { AdminDashboard } from '@/src/pages/AdminDashboard/AdminDashboard';
 import { HelpChatWidget } from '@/src/components/HelpChat/HelpChatWidget';
 import { AssistedRequestModal } from '@/src/components/AssistedListing/AssistedRequestModal';
+import { SuggestionModal } from '@/src/components/Suggestions/SuggestionModal';
 import { SiteFloatingActions } from '@/src/components/SiteFloatingActions/SiteFloatingActions';
 import { AlertTriangle, ShieldAlert } from 'lucide-react';
 
@@ -79,6 +80,7 @@ function MarketplaceShell() {
   const [favourites, setFavourites] = useState<Favourite[]>([]);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [assistedModalOpen, setAssistedModalOpen] = useState(false);
+  const [suggestionModalOpen, setSuggestionModalOpen] = useState(false);
   const [authDefaultRole, setAuthDefaultRole] = useState<'tenant' | 'owner'>('tenant');
   const [ownerInitialTab, setOwnerInitialTab] = useState('overview');
   const [tenantInitialTab, setTenantInitialTab] = useState('overview');
@@ -336,6 +338,7 @@ function MarketplaceShell() {
           setAuthDefaultRole('tenant');
           setAuthModalOpen(true);
         }}
+        onOpenSuggestion={() => setSuggestionModalOpen(true)}
       />
 
       {notice && (
@@ -374,6 +377,7 @@ function MarketplaceShell() {
               setItemsInitialOpenForm(openListForm);
               navigate('items');
             }}
+            onOpenSuggestion={() => setSuggestionModalOpen(true)}
           />
         )}
 
@@ -445,6 +449,7 @@ function MarketplaceShell() {
               setAuthDefaultRole('tenant');
               setAuthModalOpen(true);
             }}
+            onOpenSuggestion={() => setSuggestionModalOpen(true)}
           />
         )}
       </main>
@@ -457,6 +462,7 @@ function MarketplaceShell() {
           setFilters(nextFilters);
           navigate('properties');
         }}
+        onOpenSuggestion={() => setSuggestionModalOpen(true)}
       />
 
       <AuthModal
@@ -470,6 +476,15 @@ function MarketplaceShell() {
         onClose={() => setAssistedModalOpen(false)}
         onOpenAuth={() => {
           setAuthDefaultRole('owner');
+          setAuthModalOpen(true);
+        }}
+      />
+
+      <SuggestionModal
+        open={suggestionModalOpen}
+        onClose={() => setSuggestionModalOpen(false)}
+        onOpenAuth={() => {
+          setAuthDefaultRole('tenant');
           setAuthModalOpen(true);
         }}
       />

@@ -12,11 +12,14 @@ import {
   Handshake,
   Inbox,
   LayoutDashboard,
+  Lightbulb,
   MapPin,
   Plus,
   Receipt,
   ShieldAlert,
   Sparkles,
+  Star,
+  Trash2,
   Users,
   XCircle,
 } from 'lucide-react';
@@ -35,6 +38,8 @@ import {
   PropertyCategorySlug,
   SubscriptionPlan,
   SubscriptionRecord,
+  Suggestion,
+  SuggestionStatus,
   UserProfile,
 } from '@/src/types';
 import { useAuth } from '@/src/contexts/AuthContext';
@@ -51,8 +56,10 @@ import {
   adminUpdateAssistedCharges,
   adminUpdateAssistedRequest,
   adminUpdateComplaint,
+  adminUpdateSuggestion,
   createNotification,
   deletePropertyListing,
+  deleteSuggestion,
   formatTimestamp,
   makeId,
   saveWebsiteSettings,
@@ -65,6 +72,7 @@ import {
   subscribeAllProfiles,
   subscribeAllPropertiesAdmin,
   subscribeAllSubscriptionsAdmin,
+  subscribeAllSuggestionsAdmin,
   timestampToMs,
 } from '@/src/services/firebase/firestoreService';
 import { DashboardLayout, SidebarNavItem } from '@/src/components/DashboardLayout/DashboardLayout';
@@ -87,6 +95,11 @@ export function AdminDashboard({ onBackHome, onViewProperty }: AdminDashboardPro
   const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
   const [assistedRequests, setAssistedRequests] = useState<AssistedListingRequest[]>([]);
   const [complaints, setComplaints] = useState<Complaint[]>([]);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [suggestionFilter, setSuggestionFilter] = useState<'all' | SuggestionStatus>('all');
+  const [suggestionDrafts, setSuggestionDrafts] = useState<
+    Record<string, { status: SuggestionStatus; adminReply: string }>
+  >({});
   const [logs, setLogs] = useState<AdminLog[]>([]);
 
   const [userSearch, setUserSearch] = useState('');
@@ -184,6 +197,7 @@ export function AdminDashboard({ onBackHome, onViewProperty }: AdminDashboardPro
     const u7 = subscribeAdminLogs(setLogs);
     const u8 = subscribeAllSubscriptionsAdmin(setSubscriptions);
     const u9 = subscribeAllAssistedRequestsAdmin(setAssistedRequests);
+    const u10 = subscribeAllSuggestionsAdmin(setSuggestions);
     return () => {
       u1();
       u2();
@@ -194,6 +208,7 @@ export function AdminDashboard({ onBackHome, onViewProperty }: AdminDashboardPro
       u7();
       u8();
       u9();
+      u10();
     };
   }, [isAdmin]);
 
@@ -285,6 +300,7 @@ export function AdminDashboard({ onBackHome, onViewProperty }: AdminDashboardPro
     { id: 'plans', label: 'Subscription Plans', icon: <CreditCard className="w-4 h-4" /> },
     { id: 'catalog', label: 'Categories & MP', icon: <MapPin className="w-4 h-4" /> },
     { id: 'complaints', label: 'Complaints', icon: <AlertTriangle className="w-4 h-4" />, badge: complaints.filter((c) => c.status === 'open').length },
+    { id: 'suggestions', label: 'Suggestions & Advice', icon: <Lightbulb className="w-4 h-4" />, badge: suggestions.filter((s) => s.status === 'new').length },
     { id: 'notifications', label: 'Notifications', icon: <Bell className="w-4 h-4" /> },
     { id: 'settings', label: 'Website Settings', icon: <Globe className="w-4 h-4" /> },
     { id: 'logs', label: 'Audit Logs', icon: <FileText className="w-4 h-4" /> },
@@ -1587,6 +1603,166 @@ export function AdminDashboard({ onBackHome, onViewProperty }: AdminDashboardPro
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* CUSTOMER & RENTER SUGGESTIONS */}
+      {activeTab === 'suggestions' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-lg font-bold text-slate-900">
+                Customer & Renter Suggestions ({suggestions.length})
+              </h2>
+              <p className="text-xs text-slate-500">
+                Review advice submitted by tenants, item renters, customers, and property owners. Replies notify the user automatically.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['all', 'new', 'reviewed', 'planned', 'implemented', 'archived'] as const).map((st) => {
+                const count = st === 'all' ? suggestions.length : suggestions.filter((s) => s.status === st).length;
+                const active = suggestionFilter === st;
+                return (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setSuggestionFilter(st)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-all ${
+                      active
+                        ? 'bg-blue-600 text-white shadow-xs'
+                        : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {st} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {suggestions.filter((s) => suggestionFilter === 'all' || s.status === suggestionFilter).length === 0 ? (
+            <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+              No suggestions in this filter yet.
+            </div>
+          ) : (
+            suggestions
+              .filter((s) => suggestionFilter === 'all' || s.status === suggestionFilter)
+              .map((sug) => {
+                const draft = suggestionDrafts[sug.suggestionId] || {
+                  status: sug.status,
+                  adminReply: sug.adminReply || '',
+                };
+                return (
+                  <div key={sug.suggestionId} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="font-bold text-slate-900">{sug.userName}</span>
+                          <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold uppercase text-[10px]">
+                            {sug.senderType.replace('_', ' ')}
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold uppercase text-[10px]">
+                            {sug.category.replace('_', ' ')}
+                          </span>
+                          {sug.city && <span className="text-slate-500">· {sug.city}</span>}
+                          <span className="text-slate-400">· {formatTimestamp(sug.createdAt)}</span>
+                        </div>
+                        <h3 className="font-display text-base font-bold text-slate-900">{sug.title}</h3>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {typeof sug.rating === 'number' && sug.rating > 0 && (
+                          <span className="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">
+                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                            {sug.rating}/5
+                          </span>
+                        )}
+                        <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-bold uppercase">
+                          {sug.status}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await deleteSuggestion(sug.suggestionId);
+                            setToast('Suggestion removed.');
+                          }}
+                          title="Delete suggestion"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{sug.message}</p>
+
+                    <div className="pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                      <div className="md:col-span-3">
+                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">Status</label>
+                        <select
+                          value={draft.status}
+                          onChange={(e) =>
+                            setSuggestionDrafts((prev) => ({
+                              ...prev,
+                              [sug.suggestionId]: {
+                                ...draft,
+                                status: e.target.value as SuggestionStatus,
+                              },
+                            }))
+                          }
+                          className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white font-semibold"
+                        >
+                          <option value="new">New</option>
+                          <option value="reviewed">Reviewed</option>
+                          <option value="planned">Planned</option>
+                          <option value="implemented">Implemented</option>
+                          <option value="archived">Archived</option>
+                        </select>
+                      </div>
+                      <div className="md:col-span-7">
+                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                          Reply to Customer / Renter (visible in their Suggestion Box)
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={1000}
+                          value={draft.adminReply}
+                          onChange={(e) =>
+                            setSuggestionDrafts((prev) => ({
+                              ...prev,
+                              [sug.suggestionId]: {
+                                ...draft,
+                                adminReply: e.target.value,
+                              },
+                            }))
+                          }
+                          placeholder="Thank you for your suggestion! We have noted this..."
+                          className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+                        />
+                      </div>
+                      <div className="md:col-span-2">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await adminUpdateSuggestion({
+                              suggestion: sug,
+                              status: draft.status,
+                              adminReply: draft.adminReply,
+                              adminUid: firebaseUser.uid,
+                              adminEmail,
+                            });
+                            setToast(`Updated suggestion "${sug.title}" to ${draft.status}.`);
+                          }}
+                          className="w-full px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors"
+                        >
+                          Save Reply
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+          )}
         </div>
       )}
 

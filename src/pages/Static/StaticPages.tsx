@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Building2, CheckCircle2, EyeOff, Handshake, KeyRound, Lock, Mail, MapPin, Phone, Send, ShieldCheck, Sparkles } from 'lucide-react';
+import { Building2, CheckCircle2, EyeOff, Handshake, KeyRound, Lightbulb, Lock, Mail, MapPin, Phone, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useLanguage } from '@/src/contexts/LanguageContext';
 import { useSettings } from '@/src/contexts/SettingsContext';
@@ -305,8 +305,15 @@ export function AboutPage() {
   );
 }
 
-export function ContactPage({ onOpenAuth }: { onOpenAuth: () => void }) {
+export function ContactPage({
+  onOpenAuth,
+  onOpenSuggestion,
+}: {
+  onOpenAuth: () => void;
+  onOpenSuggestion?: () => void;
+}) {
   const { firebaseUser, profile } = useAuth();
+  const { lang } = useLanguage();
   const { settings } = useSettings();
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
@@ -366,6 +373,27 @@ export function ContactPage({ onOpenAuth }: { onOpenAuth: () => void }) {
             <span>{settings.cityFocus || 'Madhya Pradesh'}, India</span>
           </p>
         </div>
+        {onOpenSuggestion && (
+          <div className="bg-amber-50/90 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-800/70 p-5 space-y-2.5">
+            <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-bold text-sm">
+              <Lightbulb className="w-4 h-4 shrink-0" />
+              <span>{lang === 'hi' ? 'सुझाव या सलाह देना चाहते हैं?' : 'Want to Share Advice or Feedback?'}</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+              {lang === 'hi'
+                ? 'रेंटल सेवा, मैप या नए फीचर के लिए अपना सुझाव सीधे सुझाव बॉक्स में भेजें।'
+                : 'Have an idea to improve searching, booking, or listing? Send it directly through our Suggestion Box.'}
+            </p>
+            <button
+              type="button"
+              onClick={onOpenSuggestion}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition-colors"
+            >
+              <Lightbulb className="w-3.5 h-3.5" />
+              <span>{lang === 'hi' ? 'सुझाव बॉक्स खोलें' : 'Open Suggestion Box'}</span>
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="md:col-span-7">

@@ -4,6 +4,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -49,6 +50,10 @@ import {
   Review,
   SubscriptionPlan,
   SubscriptionRecord,
+  Suggestion,
+  SuggestionCategory,
+  SuggestionSenderType,
+  SuggestionStatus,
   UserPrivate,
   UserProfile,
   UserRole,
@@ -2103,3 +2108,123 @@ export function subscribeItemBookingsByField(
     (err) => handleFirestoreError(err, OperationType.LIST, 'item_bookings')
   );
 }
+
+// ---------------------------------------------------------------------------
+// Customer, Tenant, Renter & Owner Suggestions / Advice
+// ---------------------------------------------------------------------------
+export async function createSuggestion(input: {
+  userId: string;
+  userName: string;
+  senderType: SuggestionSenderType;
+  category: SuggestionCategory;
+  city?: string;
+  title: string;
+  message: string;
+  rating?: number;
+}): Promise<string> {
+  const suggestionId = makeId('sug');
+  const path = `suggestions/${suggestionId}`;
+  const cleanCity = clampStr(input.city, 80);
+  const validRating =
+    typeof input.rating === 'number' && Number.isFinite(input.rating) && input.rating >= 1 && input.rating <= 5
+      ? Math.round(input.rating)
+      : undefined;
+
+  try {
+    await setDoc(doc(db, 'suggestions', suggestionId), {
+      suggestionId,
+      userId: input.userId,
+      userName: clampStr(input.userName, 100) || 'Customer',
+      senderType: input.senderType,
+      category: input.category,
+      ...(cleanCity ? { city: cleanCity } : {}),
+      title: clampStr(input.title, 140),
+      message: clampStr(input.message, 1500),
+      ...(validRating ? { rating: validRating } : {}),
+      status: 'new',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return suggestionId;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, path);
+  }
+}
+
+export function subscribeUserSuggestions(
+  userId: string,
+  onData: (rows: Suggestion[]) => void
+): Unsubscribe {
+  return onSnapshot(
+    query(collection(db, 'suggestions'), where('userId', '==', userId), limit(30)),
+    (snap) => {
+      const rows = snap.docs.map((d) => d.data() as Suggestion);
+      rows.sort((a, b) => timestampToMs(b.createdAt) - timestampToMs(a.createdAt));
+      onData(rows);
+    },
+    (err) => handleFirestoreError(err, OperationType.LIST, 'suggestions')
+  );
+}
+
+export function subscribeAllSuggestionsAdmin(
+  onData: (rows: Suggestion[]) => void
+): Unsubscribe {
+  return onSnapshot(
+    query(collection(db, 'suggestions'), limit(100)),
+    (snap) => {
+      const rows = snap.docs.map((d) => d.data() as Suggestion);
+      rows.sort((a, b) => timestampToMs(b.createdAt) - timestampToMs(a.createdAt));
+      onData(rows);
+    },
+    (err) => handleFirestoreError(err, OperationType.LIST, 'suggestions')
+  );
+}
+
+export async function adminUpdateSuggestion(params: {
+  suggestion: Suggestion;
+  status: SuggestionStatus;
+  adminReply: string;
+  adminUid: string;
+  adminEmail: string;
+}) {
+  const path = `suggestions/${params.suggestion.suggestionId}`;
+  const cleanReply = clampStr(params.adminReply, 1000);
+  try {
+    await updateDoc(doc(db, 'suggestions', params.suggestion.suggestionId), {
+      status: params.status,
+      ...(cleanReply ? { adminReply: cleanReply } : {}),
+      updatedAt: serverTimestamp(),
+    });
+
+    await createNotification({
+      userId: params.suggestion.userId,
+      type: 'system',
+      title: `Suggestion Update: ${params.status.charAt(0).toUpperCase() + params.status.slice(1)}`,
+      body: cleanReply
+        ? `Reply on "${params.suggestion.title}": ${cleanReply.slice(0, 140)}`
+        : `Your suggestion "${params.suggestion.title}" was marked as ${params.status}.`,
+      linkPath: '/',
+    });
+
+    await writeAdminLog({
+      adminId: params.adminUid,
+      adminEmail: params.adminEmail,
+      action: 'UPDATE_SUGGESTION',
+      targetType: 'suggestion',
+      targetId: params.suggestion.suggestionId,
+      details: `Updated suggestion "${params.suggestion.title}" to status=${params.status}`,
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteSuggestion(suggestionId: string) {
+  const path = `suggestions/${suggestionId}`;
+  try {
+    await deleteDoc(doc(db, 'suggestions', suggestionId));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, path);
+  }
+}
+

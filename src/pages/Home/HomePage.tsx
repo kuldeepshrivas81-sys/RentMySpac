@@ -12,6 +12,7 @@ import {
   Headphones,
   Home,
   KeyRound,
+  Lightbulb,
   Lock,
   MapPin,
   Package,
@@ -47,6 +48,7 @@ interface HomePageProps {
   onOpenAssistedModal: () => void;
   onNavigatePrivacy: () => void;
   onOpenItems?: (openListForm?: boolean) => void;
+  onOpenSuggestion?: () => void;
 }
 
 const FAQS = [
@@ -80,6 +82,7 @@ export function HomePage({
   onOpenAssistedModal,
   onNavigatePrivacy,
   onOpenItems,
+  onOpenSuggestion,
 }: HomePageProps) {
   const { lang, t } = useLanguage();
   const { categories, locations, settings } = useSettings();
@@ -857,6 +860,43 @@ export function HomePage({
           })}
         </div>
       </section>
+
+      {/* CUSTOMER & RENTER SUGGESTION BOX CALLOUT */}
+      {onOpenSuggestion && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
+          <div className="rounded-2xl border border-sky-200 dark:border-slate-800 bg-gradient-to-r from-sky-50 via-white to-amber-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800/80 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xs">
+            <div className="flex items-start gap-4 max-w-2xl">
+              <div className="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 shadow-xs">
+                <Lightbulb className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-amber-300">
+                  {lang === 'hi' ? 'ग्राहक व किरायेदार सुझाव बॉक्स' : 'Customer & Renter Suggestion Box'}
+                </p>
+                <h2 className="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+                  {lang === 'hi'
+                    ? 'क्या आपके पास हमारे लिए कोई सुझाव या सलाह है?'
+                    : 'Have Advice or a Suggestion to Improve RentMySpace?'}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+                  {lang === 'hi'
+                    ? 'चाहे आप रूम/दुकान किराए पर लेने वाले ग्राहक हों या प्रॉपर्टी मालिक — अपनी सलाह भेजें ताकि हम नई सुविधाएं और बेहतर अनुभव जोड़ सकें।'
+                    : 'Whether you are renting a room, shop, or item, or listing your space — share your advice, feature ideas, or city requests directly with our team.'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenSuggestion}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-xs transition-all active:scale-[0.98] whitespace-nowrap shrink-0"
+            >
+              <Lightbulb className="w-4 h-4 text-amber-300" />
+              <span>{lang === 'hi' ? 'अपना सुझाव दें' : 'Give Your Suggestion'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* BOTTOM CAPABILITY STRIP */}
       <section className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-8 transition-colors">

@@ -431,6 +431,22 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidSuggestion(data) {
+      return data.suggestionId is string && data.suggestionId.size() >= 1 && data.suggestionId.size() <= 128 && data.suggestionId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 100 &&
+        data.senderType in ['tenant', 'owner', 'item_renter', 'customer'] &&
+        data.category in ['website_feature', 'property_search', 'pricing_plans', 'support_safety', 'new_city', 'other'] &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 80)) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 140 &&
+        data.message is string && data.message.size() >= 10 && data.message.size() <= 1500 &&
+        (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 5)) &&
+        data.status in ['new', 'reviewed', 'planned', 'implemented', 'archived'] &&
+        (!('adminReply' in data) || (data.adminReply is string && data.adminReply.size() <= 1000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // -------------------------------------------------------------------------
     // Collection Rules
     // -------------------------------------------------------------------------
@@ -1105,6 +1121,36 @@ service cloud.firestore {
           )
         );
       allow delete: if isEmailVerified() && isValidId(bookingId) && isAdmin();
+    }
+
+    match /suggestions/{suggestionId} {
+      allow get: if isValidId(suggestionId) && (
+        (isSignedIn() && existing().userId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if (isSignedIn() && resource.data.userId == request.auth.uid) || isBootstrapAdmin();
+      allow create: if isEmailVerified() &&
+        isValidId(suggestionId) &&
+        isValidSuggestion(incoming()) &&
+        incoming().keys().hasAll(['suggestionId', 'userId', 'userName', 'senderType', 'category', 'title', 'message', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['suggestionId', 'userId', 'userName', 'senderType', 'category', 'city', 'title', 'message', 'rating', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().suggestionId == suggestionId &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isEmailVerified() &&
+        isValidId(suggestionId) &&
+        isValidSuggestion(incoming()) &&
+        isAdmin() &&
+        incoming().suggestionId == existing().suggestionId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminReply', 'updatedAt']);
+      allow delete: if isEmailVerified() &&
+        isValidId(suggestionId) &&
+        (existing().userId == request.auth.uid || isAdmin());
     }
   }
 }

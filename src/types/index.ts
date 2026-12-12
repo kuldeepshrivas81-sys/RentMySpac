@@ -453,3 +453,32 @@ export interface ItemBooking {
   createdAt: unknown;
   updatedAt: unknown;
 }
+
+export type SuggestionStatus = 'new' | 'reviewed' | 'planned' | 'implemented' | 'archived';
+
+export type SuggestionSenderType = 'tenant' | 'owner' | 'item_renter' | 'customer';
+
+export type SuggestionCategory =
+  | 'website_feature'
+  | 'property_search'
+  | 'pricing_plans'
+  | 'support_safety'
+  | 'new_city'
+  | 'other';
+
+export interface Suggestion {
+  suggestionId: string;
+  userId: string;
+  userName: string;
+  senderType: SuggestionSenderType;
+  category: SuggestionCategory;
+  city?: string;
+  title: string;
+  message: string;
+  rating?: number;
+  status: SuggestionStatus;
+  adminReply?: string;
+  createdAt: unknown;
+  updatedAt: unknown;
+}
+
