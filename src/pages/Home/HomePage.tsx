@@ -127,7 +127,7 @@ export function HomePage({
     'Find and list rooms, PG hostels, shops, houses, flats, offices, warehouses, cycles, bikes, and tools across Madhya Pradesh with direct owner contact.';
 
   return (
-    <div className="bg-slate-50 dark:bg-slate-950 transition-colors">
+    <div className="bg-transparent transition-colors">
       <SeoHead
         title={homeTitle}
         description={homeDescription}
@@ -157,14 +157,14 @@ export function HomePage({
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#091D3A]/95 via-[#0F2C59]/90 to-[#0B2447]/75" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="relative max-w-7xl mx-auto px-3.5 sm:px-6 py-8 sm:py-12 lg:py-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
             <div className="lg:col-span-7 min-w-0">
               <motion.p
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className="text-xs font-semibold uppercase tracking-wider text-amber-300 mb-3"
+                className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-amber-300 mb-2.5 sm:mb-3"
               >
                 {settings.cityFocus || 'Madhya Pradesh'} Rental Marketplace
               </motion.p>
@@ -172,7 +172,7 @@ export function HomePage({
               {/* Animated Hero Headline */}
               <h1
                 key={`hero-title-${lang}`}
-                className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] [text-wrap:balance]"
+                className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15] [text-wrap:balance]"
               >
                 <span className="inline">
                   {t('heroTitleTop')
@@ -309,12 +309,12 @@ export function HomePage({
                 </div>
               </form>
 
-              {/* Hero Primary Action Buttons — Always Clearly Visible */}
-              <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
+              {/* Hero Primary Action Buttons — Always Clearly Visible & Zero Overflow on Mobile/Tablet */}
+              <div className="mt-4 flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
                 <button
                   type="button"
                   onClick={onPostPropertyClick}
-                  className="inline-flex items-center gap-2 py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 py-2.5 px-3.5 sm:px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md transition-colors w-full sm:w-auto"
                 >
                   <Home className="w-4 h-4 shrink-0" />
                   <span>{lang === 'hi' ? 'अपनी प्रॉपर्टी अभी पोस्ट करें' : 'Post Your Property Now'}</span>
@@ -323,7 +323,7 @@ export function HomePage({
                   <button
                     type="button"
                     onClick={() => onOpenMap()}
-                    className="inline-flex items-center gap-1.5 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3.5 sm:px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md transition-colors w-full sm:w-auto"
                   >
                     <MapPin className="w-4 h-4 shrink-0" />
                     <span>{t('openLiveMap')}</span>
@@ -332,7 +332,7 @@ export function HomePage({
                 <button
                   type="button"
                   onClick={onOpenAssistedModal}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold transition-colors text-left sm:whitespace-nowrap max-w-full"
                 >
                   <Handshake className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                   <span>{lang === 'hi' ? 'खुद लिस्ट नहीं कर सकते? टीम से लिस्ट करवाएं' : 'Can’t list yourself? Request Assisted Listing'}</span>
@@ -341,7 +341,7 @@ export function HomePage({
                   <button
                     type="button"
                     onClick={() => onOpenItems(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 font-semibold transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 font-semibold transition-colors text-left sm:whitespace-nowrap max-w-full"
                   >
                     <Bike className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
                     <span>{lang === 'hi' ? 'साइकिल, बाइक या टूल किराए पर दें' : 'List Cycle, Bike or Tool for Rent'}</span>
@@ -349,7 +349,7 @@ export function HomePage({
                 )}
                 <a
                   href="#video-manual"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold transition-colors sm:whitespace-nowrap"
                 >
                   <Video className="w-3.5 h-3.5 text-sky-300 shrink-0" />
                   <span>{lang === 'hi' ? 'वीडियो गाइड देखें' : 'Watch Video Manual'}</span>
@@ -357,8 +357,8 @@ export function HomePage({
               </div>
             </div>
 
-            {/* Hero Home-For-Rent Showcase Card — Aligned cleanly to the top-right corner */}
-            <div className="lg:col-span-5 flex lg:justify-end min-w-0">
+            {/* Hero Home-For-Rent Showcase Card — Centered on mobile/tablet, aligned right on desktop */}
+            <div className="lg:col-span-5 flex justify-center lg:justify-end min-w-0">
               <div className="w-full max-w-md rounded-2xl overflow-hidden border-2 border-white/25 shadow-2xl bg-[#091A34]">
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
                   <img
@@ -411,20 +411,20 @@ export function HomePage({
       {/* BROWSE BY CATEGORY */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         <div className="flex items-center justify-between gap-4 mb-6">
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#fff5ec]">
             {t('browseCategory')}
           </h2>
           <button
             type="button"
             onClick={() => onSearchSubmit({ ...INITIAL_FILTERS })}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 whitespace-nowrap"
+            className="inline-flex items-center gap-1 text-sm font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap transition-colors"
           >
             <span>{t('viewAll')}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-10 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 xl:grid-cols-10 gap-2.5 sm:gap-3">
           {visibleCategories.map((cat) => {
             const isSelected = category === cat.slug;
             const photoSrc = resolveCategoryPhoto(cat.slug, cat.imageUrl);
@@ -591,13 +591,13 @@ export function HomePage({
       {/* FEATURED RENTALS (Live Firestore Active Approved Properties) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
         <div className="flex items-center justify-between gap-4 mb-6">
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#fff5ec]">
             {t('featuredRentals')}
           </h2>
           <button
             type="button"
             onClick={() => onSearchSubmit({ ...INITIAL_FILTERS })}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 whitespace-nowrap"
+            className="inline-flex items-center gap-1 text-sm font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap transition-colors"
           >
             <span>{t('viewAll')}</span>
             <ArrowRight className="w-4 h-4" />
@@ -654,7 +654,7 @@ export function HomePage({
       {/* RECENTLY ADDED PROPERTIES */}
       {recentList.length > 3 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-6">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#fff5ec] mb-6">
             {t('recentlyAdded')}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -834,7 +834,7 @@ export function HomePage({
 
       {/* FAQ SECTION */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 py-14">
-        <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white text-center mb-8">
+        <h2 className="font-display text-xl sm:text-2xl font-bold text-[#fff5ec] text-center mb-8">
           {t('faqTitle')}
         </h2>
         <div className="space-y-3">
@@ -864,7 +864,7 @@ export function HomePage({
       {/* CUSTOMER & RENTER SUGGESTION BOX CALLOUT */}
       {onOpenSuggestion && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
-          <div className="rounded-2xl border border-sky-200 dark:border-slate-800 bg-gradient-to-r from-sky-50 via-white to-amber-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800/80 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xs">
+          <div className="rounded-2xl border border-[#c9a98b] dark:border-slate-800 bg-gradient-to-r from-[#f4ebe0] via-[#efe3d4] to-[#f6ead8] dark:from-slate-900 dark:via-slate-900 dark:to-slate-800/80 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-md">
             <div className="flex items-start gap-4 max-w-2xl">
               <div className="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 shadow-xs">
                 <Lightbulb className="w-6 h-6" />

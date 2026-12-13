@@ -74,11 +74,20 @@ export function PropertyCard({
               e.stopPropagation();
               onToggleFavourite(property.propertyId);
             }}
-            aria-label={isFavourite ? 'Remove from favourites' : 'Save to favourites'}
-            className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
+            title={
               isFavourite
-                ? 'bg-rose-600 text-white'
-                : 'bg-slate-900/55 text-white hover:bg-slate-900/80'
+                ? lang === 'hi'
+                  ? 'पसंदीदा से हटाएं'
+                  : 'Remove from Favorites'
+                : lang === 'hi'
+                ? 'पसंदीदा में सेव करें'
+                : 'Save to Favorites'
+            }
+            aria-label={isFavourite ? 'Remove from favourites' : 'Save to favourites'}
+            className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center shadow-md transform-gpu transition-all duration-200 hover:scale-110 active:scale-95 ${
+              isFavourite
+                ? 'bg-rose-600 text-white ring-2 ring-white/80'
+                : 'bg-[#04252e]/75 text-white hover:bg-rose-600'
             }`}
           >
             <Heart className={`w-4 h-4 ${isFavourite ? 'fill-current' : ''}`} />

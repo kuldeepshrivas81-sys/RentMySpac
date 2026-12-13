@@ -27,6 +27,7 @@ import { AdminDashboard } from '@/src/pages/AdminDashboard/AdminDashboard';
 import { HelpChatWidget } from '@/src/components/HelpChat/HelpChatWidget';
 import { AssistedRequestModal } from '@/src/components/AssistedListing/AssistedRequestModal';
 import { SuggestionModal } from '@/src/components/Suggestions/SuggestionModal';
+import { FavoritesModal } from '@/src/components/Favorites/FavoritesModal';
 import { SiteFloatingActions } from '@/src/components/SiteFloatingActions/SiteFloatingActions';
 import { AlertTriangle, ShieldAlert } from 'lucide-react';
 
@@ -78,9 +79,20 @@ function MarketplaceShell() {
   const [selectedPropertyFallback, setSelectedPropertyFallback] = useState<Property | null>(null);
 
   const [favourites, setFavourites] = useState<Favourite[]>([]);
+  const [guestFavouriteIds, setGuestFavouriteIds] = useState<string[]>(() => {
+    try {
+      const raw = window.localStorage.getItem('rentmyspace_guest_favourites');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [assistedModalOpen, setAssistedModalOpen] = useState(false);
   const [suggestionModalOpen, setSuggestionModalOpen] = useState(false);
+  const [favoritesModalOpen, setFavoritesModalOpen] = useState(false);
+  const [favToast, setFavToast] = useState<string | null>(null);
   const [authDefaultRole, setAuthDefaultRole] = useState<'tenant' | 'owner'>('tenant');
   const [ownerInitialTab, setOwnerInitialTab] = useState('overview');
   const [tenantInitialTab, setTenantInitialTab] = useState('overview');
@@ -112,10 +124,26 @@ function MarketplaceShell() {
     return unsub;
   }, [firebaseUser, authReady]);
 
-  const favouriteIds = useMemo(
-    () => new Set(favourites.map((f) => f.propertyId)),
-    [favourites]
-  );
+  const favouriteIds = useMemo(() => {
+    const merged = new Set<string>(guestFavouriteIds);
+    favourites.forEach((f) => merged.add(f.propertyId));
+    return merged;
+  }, [favourites, guestFavouriteIds]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('rentmyspace_guest_favourites', JSON.stringify(guestFavouriteIds));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [guestFavouriteIds]);
+
+  const showFavToast = (msg: string) => {
+    setFavToast(msg);
+    window.setTimeout(() => {
+      setFavToast((prev) => (prev === msg ? null : prev));
+    }, 2400);
+  };
 
   const navigate = (nextRoute: AppRoute) => {
     setNotice(null);
@@ -136,12 +164,40 @@ function MarketplaceShell() {
   };
 
   const handleToggleFavourite = async (propertyId: string) => {
-    if (!firebaseUser || !profile) {
-      setAuthDefaultRole('tenant');
-      setAuthModalOpen(true);
+    const isCurrentlySaved = favouriteIds.has(propertyId);
+    if (firebaseUser && profile) {
+      const inFirestore = favourites.some((f) => f.propertyId === propertyId);
+      if (isCurrentlySaved) {
+        setGuestFavouriteIds((prev) => prev.filter((id) => id !== propertyId));
+        if (inFirestore) {
+          await toggleFavouriteProperty(firebaseUser.uid, propertyId, true);
+        }
+        showFavToast('Removed from Favorites');
+      } else {
+        await toggleFavouriteProperty(firebaseUser.uid, propertyId, false);
+        showFavToast('Saved to Favorites ♥');
+      }
       return;
     }
-    await toggleFavouriteProperty(firebaseUser.uid, propertyId, favouriteIds.has(propertyId));
+
+    if (isCurrentlySaved) {
+      setGuestFavouriteIds((prev) => prev.filter((id) => id !== propertyId));
+      showFavToast('Removed from Favorites');
+    } else {
+      setGuestFavouriteIds((prev) => (prev.includes(propertyId) ? prev : [...prev, propertyId]));
+      showFavToast('Saved to Favorites ♥');
+    }
+  };
+
+  const handleClearAllFavourites = async () => {
+    const currentCloudIds = favourites.map((f) => f.propertyId);
+    setGuestFavouriteIds([]);
+    if (firebaseUser && profile && currentCloudIds.length > 0) {
+      await Promise.all(
+        currentCloudIds.map((pid) => toggleFavouriteProperty(firebaseUser.uid, pid, true))
+      );
+    }
+    showFavToast('Cleared all Favorites');
   };
 
   const handlePostPropertyClick = () => {
@@ -297,7 +353,7 @@ function MarketplaceShell() {
     selectedPropertyFallback;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex flex-col site-premium-bg text-slate-900 dark:text-slate-100 transition-colors">
       {gmpQuotaExceeded && (
         <div
           role="alert"
@@ -320,7 +376,7 @@ function MarketplaceShell() {
       {settings.maintenanceMode && !isAdmin && (
         <div
           role="status"
-          className="maintenance-track w-full overflow-hidden bg-amber-400 dark:bg-amber-500 text-slate-950 text-xs font-bold py-2 px-4 flex justify-center border-b border-amber-500/40"
+          className="maintenance-track w-full bg-amber-400 dark:bg-amber-500 text-slate-950 text-[11px] sm:text-xs font-bold py-1.5 sm:py-2 border-b border-amber-500/40"
         >
           <span className="animate-maintenance-pingpong">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
@@ -339,7 +395,24 @@ function MarketplaceShell() {
           setAuthModalOpen(true);
         }}
         onOpenSuggestion={() => setSuggestionModalOpen(true)}
+        isSuggestionOpen={suggestionModalOpen}
+        favouriteCount={favouriteIds.size}
+        onOpenFavorites={() => setFavoritesModalOpen(true)}
+        isFavoritesOpen={favoritesModalOpen}
       />
+
+      {favToast && (
+        <div className="fixed top-28 sm:top-20 left-3 right-3 sm:left-auto sm:right-4 z-50 px-4 py-2.5 rounded-xl bg-[#04252e] text-amber-200 border border-amber-300/50 text-xs font-bold shadow-lg flex items-center justify-between sm:justify-start gap-2">
+          <span>{favToast}</span>
+          <button
+            type="button"
+            onClick={() => setFavoritesModalOpen(true)}
+            className="underline text-white hover:text-amber-300 ml-1 shrink-0"
+          >
+            View
+          </button>
+        </div>
+      )}
 
       {notice && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-4 w-full">
@@ -483,6 +556,21 @@ function MarketplaceShell() {
       <SuggestionModal
         open={suggestionModalOpen}
         onClose={() => setSuggestionModalOpen(false)}
+        onOpenAuth={() => {
+          setAuthDefaultRole('tenant');
+          setAuthModalOpen(true);
+        }}
+      />
+
+      <FavoritesModal
+        open={favoritesModalOpen}
+        properties={activeProperties}
+        favouriteIds={favouriteIds}
+        onClose={() => setFavoritesModalOpen(false)}
+        onToggleFavourite={handleToggleFavourite}
+        onClearAll={handleClearAllFavourites}
+        onViewProperty={handleViewProperty}
+        onBrowseProperties={() => navigate('properties')}
         onOpenAuth={() => {
           setAuthDefaultRole('tenant');
           setAuthModalOpen(true);

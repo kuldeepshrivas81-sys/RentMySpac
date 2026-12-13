@@ -127,45 +127,80 @@ export function DashboardLayout({
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen(true)}
-              className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700"
-              aria-label="Open menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            <div className="min-w-0">
-              <p className="text-xs text-slate-500 truncate">{title}</p>
-              <h1 className="font-display text-base sm:text-lg font-bold text-slate-900 truncate">
-                {activeItem?.label || 'Overview'}
-              </h1>
+        <header className="bg-[#efe2d3] dark:bg-[#07181f] border-b border-amber-900/20 dark:border-teal-900/60 sticky top-0 z-30">
+          <div className="h-14 sm:h-16 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(true)}
+                className="lg:hidden p-2 rounded-lg border border-[#04252e]/40 text-[#04252e] dark:text-slate-100 bg-[#f6ece0] dark:bg-slate-800 shrink-0"
+                aria-label="Open menu"
+              >
+                <Menu className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 truncate">{title}</p>
+                <h1 className="font-display text-sm sm:text-lg font-bold text-[#04252e] dark:text-white truncate">
+                  {activeItem?.label || 'Overview'}
+                </h1>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={onBackHome}
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg border border-[#04252e]/35 bg-[#f7efe6] dark:bg-slate-800 text-[11px] sm:text-xs font-bold text-[#04252e] dark:text-slate-100 hover:bg-white"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden xs:inline sm:inline">Marketplace</span>
+              </button>
+              <button
+                type="button"
+                onClick={logout}
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#04252e] text-white text-[11px] sm:text-xs font-bold hover:bg-teal-900"
+              >
+                <LogOut className="w-3.5 h-3.5 shrink-0" />
+                <span>Logout</span>
+              </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={onBackHome}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Marketplace
-            </button>
-            <button
-              type="button"
-              onClick={logout}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              Logout
-            </button>
+          {/* Always-Visible Mobile & Tablet Dashboard Tab Strip */}
+          <div className="lg:hidden px-3 sm:px-6 pb-2">
+            <div className="rounded-xl border-[1.5px] border-[#04252e]/70 dark:border-teal-400/50 bg-[#f6ece0] dark:bg-[#031920] p-1">
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar md:flex-wrap">
+                {navItems.map((item) => {
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={`dash_mob_${item.id}`}
+                      type="button"
+                      onClick={() => onSelectTab(item.id)}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
+                        active
+                          ? 'bg-[#04252e] border border-amber-300/70 shadow-xs'
+                          : 'text-[#1e2427] dark:text-slate-200 hover:bg-[#e6d5c2] dark:hover:bg-teal-900/60'
+                      }`}
+                    >
+                      <span className={active ? 'text-amber-300' : 'text-[#04252e] dark:text-teal-300'}>
+                        {item.icon}
+                      </span>
+                      <span className={active ? 'nav-active-outline-text' : ''}>{item.label}</span>
+                      {typeof item.badge === 'number' && item.badge > 0 && (
+                        <span className="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold tabular-nums">
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-6 pb-20 max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>

@@ -11,19 +11,31 @@
 
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
+    overflow-x: clip;
     font-family: var(--font-body);
-    color: #0f172a;
-    background-color: #f8fafc;
+    color: #fff5ec;
+    background-color: #772201;
+    background-image:
+      radial-gradient(ellipse 82% 48% at 14% 0%, rgba(168, 60, 14, 0.45), transparent 64%),
+      radial-gradient(ellipse 72% 46% at 88% 12%, rgba(4, 37, 46, 0.36), transparent 62%),
+      linear-gradient(168deg, #772201 0%, #681d01 48%, #541600 100%);
+    background-attachment: fixed;
     transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
       color 200ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   html.dark body {
-    color: #f1f5f9;
-    background-color: #020617;
+    color: #f4ebe1;
+    background-color: #290b01;
+    background-image:
+      radial-gradient(ellipse 75% 45% at 15% 0%, rgba(119, 34, 1, 0.38), transparent 65%),
+      radial-gradient(ellipse 65% 42% at 86% 10%, rgba(4, 37, 46, 0.42), transparent 60%),
+      linear-gradient(168deg, #2b0c01 0%, #1c0701 52%, #120501 100%);
+    background-attachment: fixed;
   }
 
   h1, h2, h3, h4, h5, h6, .font-display {
@@ -37,14 +49,63 @@
   /* Crisp tactile highlight feedback for mouse hover, keyboard focus, and mobile touch */
   button,
   a {
-    -webkit-tap-highlight-color: rgba(37, 99, 235, 0.16);
+    -webkit-tap-highlight-color: rgba(4, 37, 46, 0.22);
   }
 
   button:focus-visible,
   a:focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid #fbbf24;
     outline-offset: 2px;
   }
+}
+
+/* Premium Terracotta-Mahogany (#772201) ambient website canvas */
+.site-premium-bg {
+  background-color: #772201;
+  background-image:
+    radial-gradient(ellipse 84% 50% at 14% 0%, rgba(168, 60, 14, 0.44), transparent 64%),
+    radial-gradient(ellipse 72% 46% at 88% 10%, rgba(4, 37, 46, 0.38), transparent 62%),
+    radial-gradient(ellipse 68% 42% at 50% 100%, rgba(4, 37, 46, 0.3), transparent 72%),
+    linear-gradient(168deg, #772201 0%, #681d01 48%, #541600 100%);
+}
+
+html.dark .site-premium-bg {
+  background-color: #290b01;
+  background-image:
+    radial-gradient(ellipse 78% 46% at 15% 0%, rgba(119, 34, 1, 0.42), transparent 65%),
+    radial-gradient(ellipse 68% 44% at 86% 10%, rgba(4, 37, 46, 0.48), transparent 60%),
+    radial-gradient(ellipse 62% 38% at 50% 100%, rgba(4, 37, 46, 0.35), transparent 70%),
+    linear-gradient(168deg, #2b0c01 0%, #1c0701 52%, #120501 100%);
+}
+
+/* Eye-comfort warm parchment surfaces in light mode — eliminates harsh glaring pure white */
+html:not(.dark) .site-premium-bg main .bg-white {
+  background-color: #f4ebe0;
+}
+
+html:not(.dark) .site-premium-bg main .bg-slate-50,
+html:not(.dark) .site-premium-bg main .bg-slate-50\/70 {
+  background-color: #ece0d1;
+}
+
+html:not(.dark) .site-premium-bg main .border-slate-200 {
+  border-color: rgba(119, 34, 1, 0.16);
+}
+
+/* Active selected menu item (#04252e): crisp thin bold outline around legible bold text */
+.nav-active-outline-text {
+  color: #fffaf3;
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.3px #010c10;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .nav-active-outline-text {
+  color: #fffaf3;
+  -webkit-text-stroke: 1.3px #010c10;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 
 .tabular-nums {
@@ -56,23 +117,48 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Ping-pong horizontal motion for the Scheduled Maintenance notice */
+/* Clean touch-scrollable utility without ugly scrollbars */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Container-aware Ping-Pong horizontal motion for Scheduled Maintenance notice:
+   Works seamlessly on mobile (360px), tablet (768px), and desktop (1440px) with ZERO text clipping */
+.maintenance-track {
+  container-type: inline-size;
+  width: 100%;
+  overflow: hidden;
+  display: block;
+}
+
 @keyframes maintenance-pingpong {
-  0% {
-    transform: translateX(-18vw);
+  0%, 6% {
+    transform: translateX(0);
   }
-  100% {
-    transform: translateX(18vw);
+  94%, 100% {
+    transform: translateX(calc(100cqw - 100%));
   }
 }
 
 .animate-maintenance-pingpong {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
+  width: max-content;
   white-space: nowrap;
+  padding-inline: 1rem;
   will-change: transform;
-  animation: maintenance-pingpong 7.5s ease-in-out infinite alternate;
+  animation: maintenance-pingpong 10.5s ease-in-out infinite alternate;
+}
+
+@media (max-width: 768px) {
+  .animate-maintenance-pingpong {
+    animation-duration: 13s;
+  }
 }
 
 .maintenance-track:hover .animate-maintenance-pingpong,

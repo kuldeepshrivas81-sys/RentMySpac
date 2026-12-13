@@ -309,7 +309,7 @@ export function PropertyDetailsPage({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+          className="inline-flex items-center gap-2 text-sm font-bold text-[#fff5ec] hover:text-amber-300 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Listings
@@ -746,8 +746,8 @@ export function PropertyDetailsPage({
       </div>
 
       {similarProperties.length > 0 && (
-        <section className="mt-14 pt-8 border-t border-slate-200 dark:border-slate-800">
-          <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white mb-6">Similar Spaces Nearby</h2>
+        <section className="mt-14 pt-8 border-t border-amber-200/25 dark:border-slate-800">
+          <h2 className="font-display text-xl font-bold text-[#fff5ec] mb-6">Similar Spaces Nearby</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {similarProperties.map((prop) => (
               <PropertyCard

@@ -113,24 +113,24 @@ export function PropertiesPage({
       />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="font-display text-2xl font-bold text-[#fff5ec]">
             Browse Rental Properties in Madhya Pradesh
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 tabular-nums">
+          <p className="text-sm text-[#f6d7c1] mt-1 tabular-nums">
             Showing {filtered.length} verified {filtered.length === 1 ? 'listing' : 'listings'} (Top Featured spaces pinned first)
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
           {/* List vs Map View Toggle */}
-          <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 border border-slate-300/70 dark:border-slate-700">
+          <div className="inline-flex items-center p-0.5 rounded-lg bg-[#e9dac8] dark:bg-slate-800 border border-[#04252e]/30 dark:border-slate-700">
             <button
               type="button"
               onClick={() => setViewMode('list')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
                 viewMode === 'list'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-[#04252e] text-white shadow-sm'
+                  : 'text-[#1e2427] dark:text-slate-300 hover:text-[#04252e] dark:hover:text-white'
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
@@ -141,8 +141,8 @@ export function PropertiesPage({
               onClick={() => setViewMode('map')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
                 viewMode === 'map'
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-[#04252e] text-amber-300 shadow-sm'
+                  : 'text-[#1e2427] dark:text-slate-300 hover:text-[#04252e] dark:hover:text-white'
               }`}
             >
               <MapPin className="w-3.5 h-3.5" />
@@ -171,7 +171,7 @@ export function PropertiesPage({
                         ? 'ring-2 ring-amber-500 border-amber-500 bg-amber-50 dark:bg-amber-500/20 text-amber-950 dark:text-amber-200 shadow-sm'
                         : opt.id === 'rented'
                         ? 'ring-2 ring-rose-600 border-rose-600 bg-rose-50 dark:bg-rose-500/20 text-rose-900 dark:text-rose-200 shadow-sm'
-                        : 'ring-2 ring-blue-600 border-blue-600 bg-blue-50 dark:bg-blue-500/20 text-blue-900 dark:text-blue-200 shadow-sm'
+                        : 'ring-2 ring-[#04252e] border-[#04252e] bg-[#04252e] text-white shadow-sm'
                       : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -184,8 +184,8 @@ export function PropertiesPage({
             })}
           </div>
 
-          <div className="flex items-center gap-2">
-            <ArrowUpDown className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <ArrowUpDown className="w-4 h-4 text-amber-300 shrink-0" />
             <select
               value={filters.sortBy}
               onChange={(e) =>
@@ -195,7 +195,7 @@ export function PropertiesPage({
                 })
               }
               aria-label="Sort properties"
-              className="px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="flex-1 sm:flex-none px-3 py-2 text-xs sm:text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
             >
               <option value="newest">Sort: Featured & Newest</option>
               <option value="rent_asc">Rent: Low to High</option>
@@ -271,7 +271,7 @@ export function PropertiesPage({
                   >
                     Previous
                   </button>
-                  <span className="text-xs font-medium text-slate-600 px-3 tabular-nums">
+                  <span className="text-xs font-semibold text-[#fff5ec] px-3 tabular-nums">
                     Page {safePage} of {totalPages}
                   </span>
                   <button

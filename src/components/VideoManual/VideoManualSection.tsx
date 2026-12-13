@@ -152,21 +152,21 @@ export function VideoManualSection({
   const currentStep = steps[activeStepIdx] || steps[0];
 
   return (
-    <section id={id} className="max-w-7xl mx-auto px-4 sm:px-6 py-14">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-10 transition-colors">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-8">
+    <section id={id} className="max-w-7xl mx-auto px-3.5 sm:px-6 py-10 sm:py-14">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-8 lg:p-10 transition-colors">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 mb-6 sm:mb-8">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
-              <Video className="w-4 h-4" />
+              <Video className="w-4 h-4 shrink-0" />
               {lang === 'hi' ? 'स्टेप-बाय-स्टेप वीडियो गाइड' : 'Interactive Step-by-Step Video Manual'}
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+            <h2 className="font-display text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
               {t('videoManualTitle')}
             </h2>
           </div>
 
           {/* Selectable Guide Tabs */}
-          <div className="grid grid-cols-2 gap-3 sm:w-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 w-full md:w-auto">
             <button
               type="button"
               onClick={() => setGuideMode('owner')}
@@ -276,7 +276,7 @@ export function VideoManualSection({
                       ))}
                     </div>
 
-                    <div className="flex items-center justify-between pt-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
                       <div className="flex items-center gap-2">
                         <button
                           type="button"

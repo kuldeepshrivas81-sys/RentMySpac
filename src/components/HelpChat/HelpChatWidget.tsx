@@ -110,9 +110,9 @@ export function HelpChatWidget() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end">
+    <div className="fixed bottom-3.5 right-3 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end">
       {open && (
-        <div className="mb-3 w-[350px] sm:w-[395px] max-w-[calc(100vw-2rem)] h-[510px] max-h-[calc(100vh-6rem)] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+        <div className="mb-2.5 w-[calc(100vw-1.5rem)] sm:w-[395px] max-w-[395px] h-[70vh] sm:h-[510px] max-h-[calc(100vh-6rem)] bg-[#f4ebe0] dark:bg-slate-900 rounded-2xl border border-[#04252e]/25 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden">
           {/* Header */}
           <div className="bg-[#0B2447] text-white px-4 py-3.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -224,10 +224,11 @@ export function HelpChatWidget() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-xl border-2 border-white transition-transform hover:scale-[1.03] whitespace-nowrap"
+        className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-full bg-[#04252e] hover:bg-teal-900 text-white text-xs sm:text-sm font-bold shadow-xl border-2 border-amber-300/80 transition-transform hover:scale-[1.03] active:scale-95 whitespace-nowrap"
       >
         <MessageCircleQuestion className="w-4 h-4 text-amber-300 shrink-0" />
-        <span>{open ? 'Close Help' : lang === 'hi' ? 'सहायता चैट (Help)' : 'Help & Chat Guide'}</span>
+        <span className="sm:hidden">{open ? 'Close' : lang === 'hi' ? 'मदद' : 'Help'}</span>
+        <span className="hidden sm:inline">{open ? 'Close Help' : lang === 'hi' ? 'सहायता चैट (Help)' : 'Help & Chat Guide'}</span>
       </button>
     </div>
   );

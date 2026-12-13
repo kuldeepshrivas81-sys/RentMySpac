@@ -36,7 +36,7 @@ export function SiteFloatingActions({ isHome, onGoHome }: SiteFloatingActionsPro
   };
 
   return (
-    <div className="fixed bottom-5 left-4 sm:left-5 z-40 flex items-center gap-2.5">
+    <div className="fixed bottom-3.5 left-3 sm:bottom-5 sm:left-5 z-40 flex items-center gap-2 sm:gap-2.5">
       {/* Icon-Only Home Button */}
       <button
         type="button"
@@ -46,13 +46,13 @@ export function SiteFloatingActions({ isHome, onGoHome }: SiteFloatingActionsPro
         }}
         title={lang === 'hi' ? 'होम पेज पर जाएं' : 'Go to Home Page'}
         aria-label="Go to Home Page"
-        className={`w-11 h-11 rounded-full inline-flex items-center justify-center shadow-lg border transition-all duration-150 hover:scale-110 active:scale-95 ${
+        className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full inline-flex items-center justify-center shadow-lg border transition-all duration-150 hover:scale-110 active:scale-95 ${
           isHome
-            ? 'bg-[#0B2447] dark:bg-blue-600 text-amber-300 dark:text-white border-amber-300/80 dark:border-blue-400 hover:ring-4 hover:ring-blue-500/30'
-            : 'bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-800 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 hover:ring-4 hover:ring-blue-500/20'
+            ? 'bg-[#04252e] text-amber-300 border-amber-300/80 hover:ring-4 hover:ring-teal-500/30'
+            : 'bg-[#f4ebe0]/95 dark:bg-slate-900/95 text-[#04252e] dark:text-white border-[#04252e]/30 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 hover:border-[#04252e]'
         }`}
       >
-        <Home className="w-5 h-5" />
+        <Home className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
       </button>
 
       {/* Icon-Only WhatsApp Button */}
@@ -62,9 +62,9 @@ export function SiteFloatingActions({ isHome, onGoHome }: SiteFloatingActionsPro
         rel="noopener noreferrer"
         title={lang === 'hi' ? 'WhatsApp पर चैट करें' : 'Chat on WhatsApp'}
         aria-label="Chat on WhatsApp"
-        className="w-11 h-11 rounded-full inline-flex items-center justify-center bg-[#16A34A] hover:bg-[#15803D] text-white shadow-lg border border-white/90 dark:border-slate-900 transition-all duration-150 hover:scale-110 active:scale-95 hover:ring-4 hover:ring-emerald-500/30"
+        className="w-10 h-10 sm:w-11 sm:h-11 rounded-full inline-flex items-center justify-center bg-[#16A34A] hover:bg-[#15803D] text-white shadow-lg border border-white/90 dark:border-slate-900 transition-all duration-150 hover:scale-110 active:scale-95 hover:ring-4 hover:ring-emerald-500/30"
       >
-        <MessageCircle className="w-5 h-5" />
+        <MessageCircle className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
       </a>
 
       {/* Icon-Only Back to Top Button */}
@@ -74,9 +74,9 @@ export function SiteFloatingActions({ isHome, onGoHome }: SiteFloatingActionsPro
           onClick={scrollToTop}
           title={lang === 'hi' ? 'पेज के ऊपर जाएं' : 'Back to Top'}
           aria-label="Scroll to Top"
-          className="w-11 h-11 rounded-full inline-flex items-center justify-center bg-slate-900/95 dark:bg-slate-800 hover:bg-blue-600 dark:hover:bg-blue-600 text-amber-300 hover:text-white shadow-lg border border-white/80 dark:border-slate-700 transition-all duration-150 hover:scale-110 active:scale-95 hover:ring-4 hover:ring-blue-500/25"
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full inline-flex items-center justify-center bg-[#04252e]/95 hover:bg-teal-900 text-amber-300 hover:text-white shadow-lg border border-amber-300/60 transition-all duration-150 hover:scale-110 active:scale-95"
         >
-          <ArrowUp className="w-5 h-5" />
+          <ArrowUp className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
         </button>
       )}
     </div>

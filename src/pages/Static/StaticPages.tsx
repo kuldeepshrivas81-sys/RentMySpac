@@ -55,10 +55,10 @@ export function ForOwnersPage({
       <div>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
           <div>
-            <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+            <h2 className="font-display text-2xl font-bold text-[#fff5ec]">
               5 Listing Subscription Plans (Free to Enterprise)
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+            <p className="text-xs text-[#f6d7c1] mt-1">
               Click any plan to compare. Top-of-Website Featured Boost (+₹{settings.topListingExtraChargeInr ?? 99}) can be added to any plan inside your Owner Dashboard.
             </p>
           </div>
@@ -289,10 +289,10 @@ export function AboutPage() {
         description={`${brand} connects property owners, item lenders, and tenants directly across Gwalior, Bhopal, Indore, Jabalpur, and all of Madhya Pradesh.`}
         path="/about"
       />
-      <h1 className="font-display text-3xl font-extrabold text-slate-900 dark:text-white">
+      <h1 className="font-display text-3xl font-extrabold text-[#fff5ec]">
         About {settings.brandName || 'RentMySpace'}
       </h1>
-      <p className="text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+      <p className="text-base text-[#f6d7c1] leading-relaxed">
         {settings.brandName || 'RentMySpace'} is a full-stack digital rental marketplace dedicated to Madhya Pradesh—connecting property owners and tenants across Gwalior, Bhopal, Indore, Jabalpur, Ujjain, Sagar, Rewa, Morena, Shivpuri, and all surrounding districts.
       </p>
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 text-sm text-slate-700 dark:text-slate-300">
@@ -355,8 +355,8 @@ export function ContactPage({
         path="/contact"
       />
       <div className="md:col-span-5 space-y-4">
-        <h1 className="font-display text-3xl font-extrabold text-slate-900 dark:text-white">Contact & Support</h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <h1 className="font-display text-3xl font-extrabold text-[#fff5ec]">Contact & Support</h1>
+        <p className="text-sm text-[#f6d7c1]">
           Need help with a listing, booking, or subscription payment? Reach our Madhya Pradesh support desk or submit a ticket.
         </p>
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-3 text-sm">

@@ -5,6 +5,7 @@ import {
   Check,
   ChevronDown,
   Globe,
+  Heart,
   Home,
   LayoutDashboard,
   Lightbulb,
@@ -42,9 +43,22 @@ interface NavbarProps {
   onNavigate: (route: AppRoute) => void;
   onOpenAuth: () => void;
   onOpenSuggestion: () => void;
+  isSuggestionOpen?: boolean;
+  favouriteCount?: number;
+  onOpenFavorites?: () => void;
+  isFavoritesOpen?: boolean;
 }
 
-export function Navbar({ currentRoute, onNavigate, onOpenAuth, onOpenSuggestion }: NavbarProps) {
+export function Navbar({
+  currentRoute,
+  onNavigate,
+  onOpenAuth,
+  onOpenSuggestion,
+  isSuggestionOpen = false,
+  favouriteCount = 0,
+  onOpenFavorites,
+  isFavoritesOpen = false,
+}: NavbarProps) {
   const { firebaseUser, profile, effectiveRole, notifications, logout } = useAuth();
   const { lang, toggleLang, t } = useLanguage();
   const { settings } = useSettings();
@@ -110,7 +124,6 @@ export function Navbar({ currentRoute, onNavigate, onOpenAuth, onOpenSuggestion 
 
   const secondaryNavItems: Array<{ route: AppRoute; label: string }> = [
     { route: 'for_tenants', label: t('navTenants') },
-    { route: 'privacy', label: t('navPrivacy') },
     { route: 'about', label: t('navAbout') },
     { route: 'contact', label: t('navContact') },
   ];
@@ -129,60 +142,60 @@ export function Navbar({ currentRoute, onNavigate, onOpenAuth, onOpenSuggestion 
   const isDefaultBrand = brandName.toLowerCase() === 'rentmyspace';
 
   return (
-    <header className="sticky top-0 z-40 bg-sky-50/92 dark:bg-slate-900/92 backdrop-blur-md border-b border-sky-200/75 dark:border-slate-800/80 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-5">
+    <header className="sticky top-0 z-40 bg-[#efe2d3]/96 dark:bg-[#07181f]/95 backdrop-blur-md border-b border-amber-900/25 dark:border-teal-900/60 transition-colors">
+      <div className="max-w-7xl mx-auto px-2 sm:px-5 lg:px-6 h-13 sm:h-16 flex items-center justify-between gap-1 sm:gap-3">
         {/* Zone 1: Stylish, Crystal-Clear Brand Wordmark */}
         <button
           type="button"
           onClick={() => go('home')}
-          className="group flex items-center gap-2 text-left whitespace-nowrap shrink-0 rounded-xl px-2 py-1 -ml-2 transition-all hover:bg-white/80 dark:hover:bg-slate-800/70 active:scale-[0.98]"
+          className="group flex items-center gap-1.5 sm:gap-2 text-left whitespace-nowrap shrink-0 rounded-xl px-1 sm:px-2 py-1 transition-all hover:bg-[#e5d4c0]/80 dark:hover:bg-slate-800/70 active:scale-[0.98]"
         >
           <svg
-            width="30"
-            height="30"
+            width="24"
+            height="24"
             viewBox="0 0 36 36"
             fill="none"
             aria-hidden="true"
-            className="transition-transform duration-200 group-hover:scale-105 shrink-0"
+            className="w-[21px] h-[21px] sm:w-[30px] sm:h-[30px] transition-transform duration-200 group-hover:scale-105 shrink-0"
           >
             <path
               d="M4 16L18 5L32 16"
-              stroke={isDark ? '#93C5FD' : '#1E3A8A'}
+              stroke={isDark ? '#FDE68A' : '#772201'}
               strokeWidth="3.2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
             <path
               d="M8 14V29H28V14"
-              stroke={isDark ? '#60A5FA' : '#2563EB'}
+              stroke={isDark ? '#5EEAD4' : '#04252e'}
               strokeWidth="2.8"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            <rect x="14" y="19" width="8" height="10" rx="1.5" fill="#FACC15" />
+            <rect x="14" y="19" width="8" height="10" rx="1.5" fill="#F59E0B" />
           </svg>
-          <span className="font-brand text-[21px] sm:text-[23px] font-extrabold tracking-[-0.02em] leading-none">
+          <span className="font-brand text-[15px] sm:text-[21px] lg:text-[22px] font-extrabold tracking-[-0.02em] leading-none">
             {isDefaultBrand ? (
               <>
-                <span className="text-slate-900 dark:text-white">Rent</span>
-                <span className="bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 dark:from-blue-400 dark:via-sky-300 dark:to-amber-300 bg-clip-text text-transparent">
+                <span className="text-[#04252e] dark:text-[#fff5ec]">Rent</span>
+                <span className="text-[#772201] dark:text-amber-300">
                   MySpace
                 </span>
               </>
             ) : (
-              <span className="text-slate-900 dark:text-white">{brandName}</span>
+              <span className="text-[#04252e] dark:text-white">{brandName}</span>
             )}
           </span>
         </button>
 
-        {/* Zone 2: Lightweight Premium Navigation Bar with Smooth Pointer/Touch Highlight */}
+        {/* Zone 2: Full-Outlined Bold Navigation Bar with #04252e Active Color + Thin Bold Outline & Hover Scale */}
         <nav
           aria-label="Primary navigation"
           onMouseLeave={() => setHoveredRoute(null)}
-          className="hidden lg:flex items-center gap-0.5"
+          className="hidden lg:flex items-center gap-0.5 xl:gap-1 rounded-2xl border-[1.5px] border-[#04252e]/75 dark:border-teal-400/55 bg-[#f6ece0]/90 dark:bg-[#031920]/85 px-1.5 py-1 shadow-xs"
         >
           {primaryNavItems.map((item) => {
-            const active = currentRoute === item.route;
+            const active = currentRoute === item.route && !isSuggestionOpen && !isFavoritesOpen;
             const isHighlighted = hoveredRoute === item.route;
 
             return (
@@ -196,59 +209,94 @@ export function Navbar({ currentRoute, onNavigate, onOpenAuth, onOpenSuggestion 
                 }}
                 onFocus={() => setHoveredRoute(item.route)}
                 onTouchStart={() => setHoveredRoute(item.route)}
-                className={`relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] whitespace-nowrap shrink-0 transition-colors duration-150 active:scale-[0.97] ${
+                className={`relative inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-xl text-[12px] xl:text-[13px] font-bold whitespace-nowrap shrink-0 transform-gpu transition-all duration-200 ease-out hover:scale-[1.09] hover:z-10 active:scale-[0.97] ${
                   active
-                    ? 'text-blue-700 dark:text-blue-400 font-bold'
+                    ? 'bg-[#04252e] border border-amber-300/70 shadow-sm shadow-[#04252e]/35'
                     : isHighlighted
-                    ? 'text-slate-950 dark:text-white font-semibold'
-                    : 'text-slate-700 dark:text-slate-300 font-medium'
+                    ? 'text-[#04252e] dark:text-white'
+                    : 'text-[#1e2427] dark:text-slate-100'
                 }`}
               >
-                {isHighlighted && (
+                {!active && isHighlighted && (
                   <motion.span
                     layoutId="navbar-hover-highlight"
                     transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="absolute inset-0 rounded-xl bg-white/95 dark:bg-blue-500/15 ring-1 ring-sky-300/70 dark:ring-blue-400/30 shadow-xs -z-10"
+                    className="absolute inset-0 rounded-xl bg-[#e7d6c3]/90 dark:bg-teal-500/20 ring-1 ring-[#04252e]/40 dark:ring-teal-400/45 shadow-xs -z-10"
                   />
                 )}
                 {item.route === 'home' && (
                   <Home
                     className={`w-3.5 h-3.5 shrink-0 transition-colors ${
-                      active || isHighlighted
-                        ? 'text-blue-600 dark:text-blue-400'
-                        : 'text-slate-500 dark:text-slate-500'
+                      active
+                        ? 'text-amber-300'
+                        : isHighlighted
+                        ? 'text-[#772201] dark:text-amber-300'
+                        : 'text-[#04252e]/80 dark:text-teal-300'
                     }`}
                   />
                 )}
                 {item.route === 'map_explorer' && (
                   <MapPin
                     className={`w-3.5 h-3.5 shrink-0 transition-colors ${
-                      active || isHighlighted
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-emerald-600/80 dark:text-emerald-500/80'
+                      active
+                        ? 'text-emerald-300'
+                        : 'text-emerald-700 dark:text-emerald-400'
                     }`}
                   />
                 )}
                 {item.route === 'items' && (
                   <Package
                     className={`w-3.5 h-3.5 shrink-0 transition-colors ${
-                      active || isHighlighted
-                        ? 'text-amber-600 dark:text-amber-400'
-                        : 'text-amber-600/80 dark:text-amber-500/80'
+                      active
+                        ? 'text-amber-300'
+                        : 'text-[#772201] dark:text-amber-400'
                     }`}
                   />
                 )}
-                <span>{item.label}</span>
-                {active && (
-                  <motion.span
-                    layoutId="navbar-active-underline"
-                    transition={{ type: 'spring', stiffness: 500, damping: 36 }}
-                    className="absolute left-3 right-3 -bottom-[1px] h-[2px] rounded-full bg-blue-600 dark:bg-blue-400"
-                  />
-                )}
+                <span className={active ? 'nav-active-outline-text' : ''}>{item.label}</span>
               </button>
             );
           })}
+
+          {/* Give Suggestion — Directly Visible Inside the Outlined Menu Bar */}
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              onOpenSuggestion();
+            }}
+            onMouseEnter={() => {
+              setMoreOpen(false);
+              setHoveredRoute('suggestion');
+            }}
+            onFocus={() => setHoveredRoute('suggestion')}
+            onTouchStart={() => setHoveredRoute('suggestion')}
+            className={`relative inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-xl text-[12px] xl:text-[13px] font-bold whitespace-nowrap shrink-0 transform-gpu transition-all duration-200 ease-out hover:scale-[1.09] hover:z-10 active:scale-[0.97] ${
+              isSuggestionOpen
+                ? 'bg-[#04252e] border border-amber-300/70 shadow-sm shadow-[#04252e]/35'
+                : hoveredRoute === 'suggestion'
+                ? 'text-[#772201] dark:text-amber-200'
+                : 'text-[#772201] dark:text-amber-300'
+            }`}
+          >
+            {!isSuggestionOpen && hoveredRoute === 'suggestion' && (
+              <motion.span
+                layoutId="navbar-hover-highlight"
+                transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                className="absolute inset-0 rounded-xl bg-amber-200/80 dark:bg-amber-500/20 ring-1 ring-[#772201]/45 dark:ring-amber-400/45 shadow-xs -z-10"
+              />
+            )}
+            <Lightbulb
+              className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                isSuggestionOpen
+                  ? 'text-amber-300'
+                  : 'text-amber-600 dark:text-amber-400'
+              }`}
+            />
+            <span className={isSuggestionOpen ? 'nav-active-outline-text' : ''}>
+              {t('navSuggestions')}
+            </span>
+          </button>
 
           {/* Auto-Hover "More" Dropdown for Secondary Pages (also click-friendly on touch) */}
           <div
@@ -264,33 +312,29 @@ export function Navbar({ currentRoute, onNavigate, onOpenAuth, onOpenSuggestion 
               onTouchStart={() => setHoveredRoute('more')}
               aria-expanded={moreOpen}
               aria-haspopup="menu"
-              className={`relative inline-flex items-center gap-1 px-3 py-2 rounded-xl text-[13px] whitespace-nowrap shrink-0 transition-colors duration-150 active:scale-[0.97] ${
-                isSecondaryActive || moreOpen
-                  ? 'text-blue-700 dark:text-blue-400 font-bold'
-                  : hoveredRoute === 'more'
-                  ? 'text-slate-950 dark:text-white font-semibold'
-                  : 'text-slate-700 dark:text-slate-300 font-medium'
+              className={`relative inline-flex items-center gap-1 px-2.5 xl:px-3 py-1.5 rounded-xl text-[12px] xl:text-[13px] font-bold whitespace-nowrap shrink-0 transform-gpu transition-all duration-200 ease-out hover:scale-[1.09] hover:z-10 active:scale-[0.97] ${
+                isSecondaryActive && !isSuggestionOpen && !isFavoritesOpen
+                  ? 'bg-[#04252e] border border-amber-300/70 shadow-sm shadow-[#04252e]/35'
+                  : moreOpen || hoveredRoute === 'more'
+                  ? 'text-[#04252e] dark:text-white'
+                  : 'text-[#1e2427] dark:text-slate-100'
               }`}
             >
-              {(hoveredRoute === 'more' || moreOpen) && (
+              {!(isSecondaryActive && !isSuggestionOpen && !isFavoritesOpen) && (hoveredRoute === 'more' || moreOpen) && (
                 <motion.span
                   layoutId="navbar-hover-highlight"
                   transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                  className="absolute inset-0 rounded-xl bg-white/95 dark:bg-blue-500/15 ring-1 ring-sky-300/70 dark:ring-blue-400/30 shadow-xs -z-10"
+                  className="absolute inset-0 rounded-xl bg-[#e7d6c3]/90 dark:bg-teal-500/20 ring-1 ring-[#04252e]/40 dark:ring-teal-400/45 shadow-xs -z-10"
                 />
               )}
-              <span>{lang === 'hi' ? 'अधिक' : 'More'}</span>
+              <span className={isSecondaryActive && !isSuggestionOpen && !isFavoritesOpen ? 'nav-active-outline-text' : ''}>
+                {lang === 'hi' ? 'अधिक' : 'More'}
+              </span>
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform duration-150 ${
                   moreOpen ? 'rotate-180' : ''
-                }`}
+                } ${isSecondaryActive && !isSuggestionOpen && !isFavoritesOpen ? 'text-amber-300' : ''}`}
               />
-              {isSecondaryActive && (
-                <motion.span
-                  layoutId="navbar-active-underline"
-                  className="absolute left-3 right-3 -bottom-[1px] h-[2px] rounded-full bg-blue-600 dark:bg-blue-400"
-                />
-              )}
             </button>
 
             {moreOpen && (
@@ -298,46 +342,57 @@ export function Navbar({ currentRoute, onNavigate, onOpenAuth, onOpenSuggestion 
                 role="menu"
                 className="absolute right-0 top-full pt-2 w-48 z-50"
               >
-                <div className="rounded-2xl bg-white/98 dark:bg-slate-900/98 backdrop-blur-md border border-sky-200/80 dark:border-slate-800 shadow-lg p-1.5 space-y-0.5">
+                <div className="rounded-2xl bg-[#f5ebe0]/98 dark:bg-[#071c23]/98 backdrop-blur-md border-[1.5px] border-[#04252e]/60 dark:border-teal-400/45 shadow-xl p-1.5 space-y-0.5">
                   {secondaryNavItems.map((item) => {
-                    const active = currentRoute === item.route;
+                    const active = currentRoute === item.route && !isSuggestionOpen && !isFavoritesOpen;
                     return (
                       <button
                         key={item.route}
                         type="button"
                         role="menuitem"
                         onClick={() => go(item.route)}
-                        className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-all duration-150 active:scale-[0.98] ${
+                        className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transform-gpu transition-all duration-200 ease-out hover:scale-[1.04] active:scale-[0.98] ${
                           active
-                            ? 'bg-sky-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 font-bold'
-                            : 'text-slate-700 dark:text-slate-200 font-medium hover:bg-sky-50 dark:hover:bg-slate-800 hover:text-blue-700 dark:hover:text-white'
+                            ? 'bg-[#04252e] border border-amber-300/65 shadow-xs'
+                            : 'text-[#1e2427] dark:text-slate-100 hover:bg-[#e6d5c2] dark:hover:bg-teal-900/60 hover:text-[#04252e] dark:hover:text-white'
                         }`}
                       >
-                        {item.label}
+                        <span className={active ? 'nav-active-outline-text' : ''}>
+                          {item.label}
+                        </span>
                       </button>
                     );
                   })}
-                  <div className="my-1 border-t border-sky-100 dark:border-slate-800" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMoreOpen(false);
-                      onOpenSuggestion();
-                    }}
-                    className="w-full flex items-center gap-2 text-left px-3 py-2 rounded-xl text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-500/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/20 transition-all duration-150 active:scale-[0.98]"
-                  >
-                    <Lightbulb className="w-3.5 h-3.5 shrink-0" />
-                    <span>{t('navSuggestions')}</span>
-                  </button>
                 </div>
               </div>
             )}
           </div>
         </nav>
 
-        {/* Zone 3: Lightweight Utility Controls (Theme Switch, Language, Notifications, Primary CTA) */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Zone 3: Utility Controls (Favorites, Theme Switch, Language, Notifications, Sign In) */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {/* Saved Favorite Properties Button */}
+          {onOpenFavorites && (
+            <button
+              type="button"
+              onClick={onOpenFavorites}
+              title={lang === 'hi' ? 'मेरी पसंदीदा प्रॉपर्टीज़' : 'My Favorite Properties'}
+              aria-label="Favorite Properties"
+              className={`relative inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg border transition-all duration-200 hover:scale-[1.08] active:scale-95 shrink-0 ${
+                isFavoritesOpen
+                  ? 'bg-[#04252e] border-amber-300/70 text-rose-300 shadow-xs'
+                  : 'border-[#04252e]/35 dark:border-teal-700/80 bg-[#f7efe6]/90 dark:bg-slate-800/80 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/20 hover:border-rose-400'
+              }`}
+            >
+              <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${favouriteCount > 0 || isFavoritesOpen ? 'fill-current' : ''}`} />
+              {favouriteCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[9px] sm:text-[10px] font-extrabold flex items-center justify-center tabular-nums shadow-xs">
+                  {favouriteCount}
+                </span>
+              )}
+            </button>
+          )}
+
           {/* Light / Dark Mode Switch */}
           <button
             type="button"
@@ -352,20 +407,21 @@ export function Navbar({ currentRoute, onNavigate, onOpenAuth, onOpenSuggestion 
                 : 'Switch to Dark Mode'
             }
             aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-sky-200/90 dark:border-slate-700/80 bg-white/85 dark:bg-slate-800/80 text-slate-700 dark:text-amber-300 hover:bg-white dark:hover:bg-slate-800 hover:border-blue-300 dark:hover:border-amber-400/50 hover:text-blue-600 dark:hover:text-amber-200 active:scale-95 transition-all shrink-0"
+            className="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-[#04252e]/35 dark:border-teal-700/80 bg-[#f7efe6]/90 dark:bg-slate-800/80 text-[#04252e] dark:text-amber-300 hover:bg-white dark:hover:bg-slate-800 hover:border-[#04252e] dark:hover:border-amber-400/50 active:scale-95 transition-all shrink-0"
           >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {isDark ? <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
           </button>
 
-          {/* Language Toggle */}
+          {/* Language Toggle — Compact on small phones, full label on tablet/desktop */}
           <button
             type="button"
             onClick={toggleLang}
             title="Switch Language (English / Hindi)"
-            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-sky-200/90 dark:border-slate-700/80 bg-white/85 dark:bg-slate-800/80 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:border-blue-300 dark:hover:border-blue-500/40 hover:text-blue-700 dark:hover:text-white active:scale-95 transition-all whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1 h-7 sm:h-8 px-1.5 sm:px-2 rounded-lg border border-[#04252e]/35 dark:border-teal-700/80 bg-[#f7efe6]/90 dark:bg-slate-800/80 text-[10px] sm:text-[11px] font-bold text-[#04252e] dark:text-slate-100 hover:bg-white dark:hover:bg-slate-800 hover:border-[#04252e] active:scale-95 transition-all whitespace-nowrap shrink-0"
           >
-            <Globe className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-            <span>{lang === 'en' ? 'EN / हिं' : 'हिं / EN'}</span>
+            <Globe className="hidden sm:block w-3.5 h-3.5 text-[#772201] dark:text-amber-300 shrink-0" />
+            <span className="sm:hidden">{lang === 'en' ? 'हिं' : 'EN'}</span>
+            <span className="hidden sm:inline">{lang === 'en' ? 'EN / हिं' : 'हिं / EN'}</span>
           </button>
 
           {firebaseUser && (
@@ -427,14 +483,17 @@ export function Navbar({ currentRoute, onNavigate, onOpenAuth, onOpenSuggestion 
           )}
 
           {firebaseUser ? (
-            <div className="hidden sm:flex items-center gap-1.5">
+            <div className="flex items-center gap-1 sm:gap-1.5">
               <button
                 type="button"
                 onClick={() => go(dashboardRoute)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 hover:shadow-sm active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 sm:gap-1.5 h-7 sm:h-8 px-2 sm:px-3 rounded-lg sm:rounded-xl bg-[#04252e] text-white text-[10.5px] sm:text-xs font-bold hover:bg-teal-900 hover:shadow-sm active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
               >
-                <LayoutDashboard className="w-3.5 h-3.5" />
-                <span>
+                <LayoutDashboard className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <span className="sm:hidden">
+                  {effectiveRole === 'admin' ? 'Admin' : effectiveRole === 'owner' ? 'Owner' : 'Panel'}
+                </span>
+                <span className="hidden sm:inline">
                   {effectiveRole === 'admin'
                     ? 'Admin Panel'
                     : effectiveRole === 'owner'
@@ -449,7 +508,7 @@ export function Navbar({ currentRoute, onNavigate, onOpenAuth, onOpenSuggestion 
                 onClick={logout}
                 title={t('logout')}
                 aria-label={t('logout')}
-                className="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200/90 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-200 active:scale-95 transition-all"
+                className="hidden sm:inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl border border-[#04252e]/30 dark:border-slate-700/80 text-[#04252e] dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-200 active:scale-95 transition-all"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -458,7 +517,7 @@ export function Navbar({ currentRoute, onNavigate, onOpenAuth, onOpenSuggestion 
             <button
               type="button"
               onClick={onOpenAuth}
-              className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 hover:shadow-xs active:scale-[0.97] transition-all whitespace-nowrap shrink-0"
+              className="inline-flex items-center h-7 sm:h-8 px-2 sm:px-3 rounded-lg bg-[#04252e] text-white text-[10.5px] sm:text-xs font-bold hover:bg-teal-900 hover:shadow-xs active:scale-[0.97] transition-all whitespace-nowrap shrink-0"
             >
               {t('navLogin')}
             </button>
@@ -467,62 +526,150 @@ export function Navbar({ currentRoute, onNavigate, onOpenAuth, onOpenSuggestion 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label="Toggle menu"
-            className="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg border border-sky-200/90 dark:border-slate-700/80 bg-white/85 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 active:scale-95 transition-all"
+            aria-label="Toggle full menu"
+            aria-expanded={mobileOpen}
+            className={`lg:hidden inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg border transition-all active:scale-95 shrink-0 ${
+              mobileOpen
+                ? 'bg-[#04252e] border-amber-300/70 text-amber-300'
+                : 'border-[#04252e]/35 dark:border-teal-700/80 bg-[#f7efe6]/90 dark:bg-slate-800/80 text-[#04252e] dark:text-slate-100 hover:bg-white dark:hover:bg-slate-800'
+            }`}
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer — Soft Sky-Tinted Glass Surface with Distinct Touch Highlight */}
+      {/* Always-Visible Responsive Outlined Menu Bar for Mobile & Tablet (< 1024px) — Nothing Hidden! */}
+      <div className="lg:hidden px-2.5 sm:px-5 pb-2 pt-0.5">
+        <nav
+          aria-label="Mobile and tablet navigation"
+          className="rounded-xl border-[1.5px] border-[#04252e]/75 dark:border-teal-400/55 bg-[#f6ece0]/95 dark:bg-[#031920]/90 p-1 shadow-xs"
+        >
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar md:flex-wrap md:justify-center">
+            {allNavItems.map((item) => {
+              const active = currentRoute === item.route && !isSuggestionOpen && !isFavoritesOpen;
+              return (
+                <button
+                  key={`resp_${item.route}`}
+                  type="button"
+                  onClick={() => go(item.route)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transform-gpu transition-all duration-150 hover:scale-[1.06] active:scale-[0.96] ${
+                    active
+                      ? 'bg-[#04252e] border border-amber-300/70 shadow-xs'
+                      : 'text-[#1e2427] dark:text-slate-100 hover:bg-[#e6d5c2] dark:hover:bg-teal-900/60'
+                  }`}
+                >
+                  {item.route === 'home' && (
+                    <Home className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-amber-300' : 'text-[#04252e]/80 dark:text-teal-300'}`} />
+                  )}
+                  {item.route === 'map_explorer' && (
+                    <MapPin className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-emerald-300' : 'text-emerald-700 dark:text-emerald-400'}`} />
+                  )}
+                  {item.route === 'items' && (
+                    <Package className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-amber-300' : 'text-[#772201] dark:text-amber-400'}`} />
+                  )}
+                  <span className={active ? 'nav-active-outline-text' : ''}>{item.label}</span>
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenSuggestion();
+              }}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transform-gpu transition-all duration-150 hover:scale-[1.06] active:scale-[0.96] ${
+                isSuggestionOpen
+                  ? 'bg-[#04252e] border border-amber-300/70 shadow-xs'
+                  : 'text-[#772201] dark:text-amber-300 bg-amber-200/55 dark:bg-amber-500/15 hover:bg-amber-200/85'
+              }`}
+            >
+              <Lightbulb className={`w-3.5 h-3.5 shrink-0 ${isSuggestionOpen ? 'text-amber-300' : 'text-amber-600 dark:text-amber-400'}`} />
+              <span className={isSuggestionOpen ? 'nav-active-outline-text' : ''}>{t('navSuggestions')}</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      {/* Mobile Drawer — Full Outlined Menu Container with #04252e Active Selection */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-sky-200/75 dark:border-slate-800 bg-sky-50/96 dark:bg-slate-900/96 backdrop-blur-md px-4 py-3 space-y-1">
-          {allNavItems.map((item) => {
-            const active = currentRoute === item.route;
-            return (
+        <div className="lg:hidden border-t border-amber-900/20 dark:border-teal-900/60 bg-[#efe2d3]/98 dark:bg-[#07181f]/98 backdrop-blur-md px-4 py-3">
+          <div className="rounded-2xl border-[1.5px] border-[#04252e]/75 dark:border-teal-400/50 bg-[#f6ece0]/95 dark:bg-[#031920]/90 p-2 space-y-1">
+            {allNavItems.map((item) => {
+              const active = currentRoute === item.route && !isSuggestionOpen && !isFavoritesOpen;
+              return (
+                <button
+                  key={item.route}
+                  type="button"
+                  onClick={() => go(item.route)}
+                  className={`flex items-center justify-between w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transform-gpu transition-all duration-200 ease-out hover:scale-[1.02] active:scale-[0.98] ${
+                    active
+                      ? 'bg-[#04252e] border border-amber-300/65 shadow-sm'
+                      : 'text-[#1e2427] dark:text-slate-100 hover:bg-[#e6d5c2] dark:hover:bg-teal-900/50'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    {item.route === 'home' && (
+                      <Home className={`w-4 h-4 shrink-0 ${active ? 'text-amber-300' : 'text-[#04252e]/80 dark:text-teal-300'}`} />
+                    )}
+                    {item.route === 'map_explorer' && (
+                      <MapPin className={`w-4 h-4 shrink-0 ${active ? 'text-emerald-300' : 'text-emerald-700 dark:text-emerald-400'}`} />
+                    )}
+                    {item.route === 'items' && (
+                      <Package className={`w-4 h-4 shrink-0 ${active ? 'text-amber-300' : 'text-[#772201] dark:text-amber-400'}`} />
+                    )}
+                    <span className={active ? 'nav-active-outline-text' : ''}>{item.label}</span>
+                  </span>
+                  {active && (
+                    <span className="w-2 h-2 rounded-full bg-amber-300" />
+                  )}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenSuggestion();
+              }}
+              className={`flex items-center justify-between w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transform-gpu transition-all duration-200 ease-out hover:scale-[1.02] active:scale-[0.98] ${
+                isSuggestionOpen
+                  ? 'bg-[#04252e] border border-amber-300/65 shadow-sm'
+                  : 'text-[#772201] dark:text-amber-300 bg-amber-100/70 dark:bg-amber-500/15 hover:bg-amber-200/70'
+              }`}
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Lightbulb className={`w-4 h-4 shrink-0 ${isSuggestionOpen ? 'text-amber-300' : 'text-amber-600'}`} />
+                <span className={isSuggestionOpen ? 'nav-active-outline-text' : ''}>{t('navSuggestions')}</span>
+              </span>
+            </button>
+            {onOpenFavorites && (
               <button
-                key={item.route}
                 type="button"
-                onClick={() => go(item.route)}
-                className={`flex items-center justify-between w-full text-left px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 active:scale-[0.98] ${
-                  active
-                    ? 'bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 font-bold ring-1 ring-blue-500/30'
-                    : 'text-slate-700 dark:text-slate-200 font-medium hover:bg-blue-50/70 dark:hover:bg-slate-800/80 active:bg-blue-100/80 dark:active:bg-blue-500/25 active:ring-1 active:ring-blue-500/40'
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenFavorites();
+                }}
+                className={`flex items-center justify-between w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transform-gpu transition-all duration-200 ease-out hover:scale-[1.02] active:scale-[0.98] ${
+                  isFavoritesOpen
+                    ? 'bg-[#04252e] border border-amber-300/65 shadow-sm'
+                    : 'text-rose-700 dark:text-rose-300 bg-rose-100/60 dark:bg-rose-500/15 hover:bg-rose-200/60'
                 }`}
               >
                 <span className="inline-flex items-center gap-2.5">
-                  {item.route === 'home' && (
-                    <Home className={`w-4 h-4 shrink-0 ${active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
-                  )}
-                  {item.route === 'map_explorer' && (
-                    <MapPin className={`w-4 h-4 shrink-0 ${active ? 'text-emerald-600 dark:text-emerald-400' : 'text-emerald-500'}`} />
-                  )}
-                  {item.route === 'items' && (
-                    <Package className={`w-4 h-4 shrink-0 ${active ? 'text-amber-600 dark:text-amber-400' : 'text-amber-500'}`} />
-                  )}
-                  <span>{item.label}</span>
+                  <Heart className={`w-4 h-4 shrink-0 ${favouriteCount > 0 ? 'fill-current' : ''} ${isFavoritesOpen ? 'text-rose-300' : 'text-rose-600'}`} />
+                  <span className={isFavoritesOpen ? 'nav-active-outline-text' : ''}>
+                    {lang === 'hi' ? 'पसंदीदा प्रॉपर्टीज़' : 'Favorite Properties'}
+                  </span>
                 </span>
-                {active && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
-                )}
+                <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold tabular-nums">
+                  {favouriteCount}
+                </span>
               </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onOpenSuggestion();
-            }}
-            className="flex items-center justify-between w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-800 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-500/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/20 transition-all duration-150 active:scale-[0.98]"
-          >
-            <span className="inline-flex items-center gap-2.5">
-              <Lightbulb className="w-4 h-4 shrink-0 text-amber-500" />
-              <span>{t('navSuggestions')}</span>
-            </span>
-          </button>
-          <div className="pt-2.5 mt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2">
+            )}
+          </div>
+          <div className="pt-2.5 mt-2 border-t border-amber-900/15 dark:border-slate-800 flex flex-col gap-2">
             {firebaseUser ? (
               <>
                 <button

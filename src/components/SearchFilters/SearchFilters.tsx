@@ -793,9 +793,9 @@ export function SearchFilters({
         </button>
 
         {popularSuggestions.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 shrink-0">
-              <TrendingUp className="w-3 h-3 text-amber-500" />
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 shrink-0">
+              <TrendingUp className="w-3 h-3 text-amber-300" />
               Popular:
             </span>
             {popularSuggestions.map((item) => {
@@ -807,7 +807,7 @@ export function SearchFilters({
                   onClick={() => handleApplyPopularItem(item.filters)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] whitespace-nowrap shrink-0 transition-all active:scale-95 ${
                     isCurrent
-                      ? 'bg-blue-600 border-blue-700 text-white font-bold'
+                      ? 'bg-[#04252e] border-amber-300/70 text-white font-bold'
                       : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold'
                   }`}
                 >
@@ -819,9 +819,9 @@ export function SearchFilters({
         )}
 
         {history.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">
-              <Clock className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#f6d7c1] shrink-0">
+              <Clock className="w-3 h-3 text-amber-300" />
               Recent:
             </span>
             {history.map((entry) => {
@@ -833,7 +833,7 @@ export function SearchFilters({
                   onClick={() => handleApplyHistoryItem(entry)}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] whitespace-nowrap shrink-0 transition-all active:scale-95 ${
                     isCurrent
-                      ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-600 text-blue-900 dark:text-blue-200 font-bold'
+                      ? 'bg-[#04252e] border-amber-300/70 text-white font-bold'
                       : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium'
                   }`}
                 >
