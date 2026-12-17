@@ -167,17 +167,21 @@ function MarketplaceShell() {
     const isCurrentlySaved = favouriteIds.has(propertyId);
     if (firebaseUser && profile) {
       const inFirestore = favourites.some((f) => f.propertyId === propertyId);
-      if (isCurrentlySaved) {
-        setGuestFavouriteIds((prev) => prev.filter((id) => id !== propertyId));
-        if (inFirestore) {
-          await toggleFavouriteProperty(firebaseUser.uid, propertyId, true);
+      try {
+        if (isCurrentlySaved) {
+          setGuestFavouriteIds((prev) => prev.filter((id) => id !== propertyId));
+          if (inFirestore) {
+            await toggleFavouriteProperty(firebaseUser.uid, propertyId, true);
+          }
+          showFavToast('Removed from Favorites');
+        } else {
+          await toggleFavouriteProperty(firebaseUser.uid, propertyId, false);
+          showFavToast('Saved to Favorites ♥');
         }
-        showFavToast('Removed from Favorites');
-      } else {
-        await toggleFavouriteProperty(firebaseUser.uid, propertyId, false);
-        showFavToast('Saved to Favorites ♥');
+        return;
+      } catch (err) {
+        console.warn('Firestore favorite sync failed, falling back locally:', err);
       }
-      return;
     }
 
     if (isCurrentlySaved) {
@@ -193,9 +197,13 @@ function MarketplaceShell() {
     const currentCloudIds = favourites.map((f) => f.propertyId);
     setGuestFavouriteIds([]);
     if (firebaseUser && profile && currentCloudIds.length > 0) {
-      await Promise.all(
-        currentCloudIds.map((pid) => toggleFavouriteProperty(firebaseUser.uid, pid, true))
-      );
+      try {
+        await Promise.all(
+          currentCloudIds.map((pid) => toggleFavouriteProperty(firebaseUser.uid, pid, true))
+        );
+      } catch (err) {
+        console.warn('Failed to clear some cloud favorites:', err);
+      }
     }
     showFavToast('Cleared all Favorites');
   };

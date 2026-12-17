@@ -74,6 +74,7 @@ import {
   RazorpayConfigStatus,
   startSubscriptionCheckout,
 } from '@/src/services/payments/razorpayService';
+import { formatFirebaseError } from '@/src/services/firebase/errors';
 
 interface OwnerDashboardProps {
   onBackHome: () => void;
@@ -285,15 +286,42 @@ export function OwnerDashboard({
   };
 
   const handleCreateProperty = async (asDraft: boolean) => {
-    if (!firebaseUser || !profile) return;
+    if (!firebaseUser || !profile) {
+      setToast({
+        type: 'err',
+        text: 'Please sign in and complete your Property Owner profile before submitting a listing.',
+      });
+      return;
+    }
     if (title.trim().length < 3 || description.trim().length < 10) {
       setToast({ type: 'err', text: 'Title (min 3 chars) and Description (min 10 chars) are required.' });
       setStep(1);
       return;
     }
-    if (!locality.trim() || !fullAddress.trim() || !/^\d{6}$/.test(pinCode.trim())) {
-      setToast({ type: 'err', text: 'Locality, Full Address, and a valid 6-digit PIN Code are required.' });
+    if (
+      locality.trim().length < 2 ||
+      fullAddress.trim().length < 5 ||
+      (city.trim() || district).length < 2 ||
+      !/^\d{6}$/.test(pinCode.trim())
+    ) {
+      setToast({
+        type: 'err',
+        text: 'Locality (min 2 chars), Full Address (min 5 chars), City, and a valid 6-digit PIN Code are required.',
+      });
       setStep(2);
+      return;
+    }
+    const parsedRent = Number(monthlyRent);
+    const parsedDeposit = Number(securityDeposit);
+    const parsedArea = Number(areaSqFt);
+    if (!Number.isFinite(parsedRent) || parsedRent < 0 || !Number.isFinite(parsedDeposit) || parsedDeposit < 0) {
+      setToast({ type: 'err', text: 'Monthly rent and security deposit must be valid non-negative numbers.' });
+      setStep(3);
+      return;
+    }
+    if (!Number.isFinite(parsedArea) || parsedArea < 10) {
+      setToast({ type: 'err', text: 'Property area must be at least 10 Sq. Ft.' });
+      setStep(3);
       return;
     }
 
@@ -308,16 +336,16 @@ export function OwnerDashboard({
           title: title.trim(),
           description: description.trim(),
           category,
-          propertyType: propertyType.trim() || category,
+          propertyType: propertyType.trim().length >= 2 ? propertyType.trim() : category,
           state: stateName,
           district,
           city: city.trim() || district,
           locality: locality.trim(),
           fullAddress: fullAddress.trim(),
           pinCode: pinCode.trim(),
-          monthlyRent: Number(monthlyRent) || 0,
-          securityDeposit: Number(securityDeposit) || 0,
-          areaSqFt: Number(areaSqFt) || 100,
+          monthlyRent: parsedRent,
+          securityDeposit: parsedDeposit,
+          areaSqFt: parsedArea,
           bedrooms: Number(bedrooms) || 0,
           bathrooms: Number(bathrooms) || 0,
           furnishing,
@@ -352,7 +380,7 @@ export function OwnerDashboard({
       resetWizard();
       setActiveTab('my_properties');
     } catch (err) {
-      setToast({ type: 'err', text: err instanceof Error ? err.message : 'Failed to save property.' });
+      setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to save property.') });
     } finally {
       setSubmittingProp(false);
     }
@@ -384,7 +412,7 @@ export function OwnerDashboard({
       });
       setToast({ type: res.ok ? 'ok' : 'err', text: res.message });
     } catch (err) {
-      setToast({ type: 'err', text: err instanceof Error ? err.message : 'Unable to start payment.' });
+      setToast({ type: 'err', text: formatFirebaseError(err, 'Unable to start payment.') });
     } finally {
       setPayingPlanId(null);
     }
@@ -410,7 +438,7 @@ export function OwnerDashboard({
       await refreshProfile();
       setToast({ type: 'ok', text: 'Owner profile & privacy settings updated.' });
     } catch (err) {
-      setToast({ type: 'err', text: err instanceof Error ? err.message : 'Failed to update profile.' });
+      setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to update profile.') });
     } finally {
       setSavingProfile(false);
     }
@@ -1064,9 +1092,13 @@ export function OwnerDashboard({
                             <button
                               type="button"
                               onClick={async () => {
-                                await ownerToggleOccupancyStatus(p.propertyId, 'available', '');
-                                setVacatingPromptPropId(null);
-                                setToast({ type: 'ok', text: `"${p.title}" is now marked Available (Green on Map).` });
+                                try {
+                                  await ownerToggleOccupancyStatus(p.propertyId, 'available', '');
+                                  setVacatingPromptPropId(null);
+                                  setToast({ type: 'ok', text: `"${p.title}" is now marked Available (Green on Map).` });
+                                } catch (err) {
+                                  setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to update availability.') });
+                                }
                               }}
                               className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-bold transition-all whitespace-nowrap ${
                                 availState === 'available'
@@ -1097,9 +1129,13 @@ export function OwnerDashboard({
                             <button
                               type="button"
                               onClick={async () => {
-                                await ownerToggleOccupancyStatus(p.propertyId, 'rented', '');
-                                setVacatingPromptPropId(null);
-                                setToast({ type: 'ok', text: `"${p.title}" marked as Booked / Rented (Red on Map).` });
+                                try {
+                                  await ownerToggleOccupancyStatus(p.propertyId, 'rented', '');
+                                  setVacatingPromptPropId(null);
+                                  setToast({ type: 'ok', text: `"${p.title}" marked as Booked / Rented (Red on Map).` });
+                                } catch (err) {
+                                  setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to update availability.') });
+                                }
                               }}
                               className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-bold transition-all whitespace-nowrap ${
                                 availState === 'rented'
@@ -1141,7 +1177,14 @@ export function OwnerDashboard({
                         {p.status === 'draft' && (
                           <button
                             type="button"
-                            onClick={() => ownerUpdatePropertyStatus(p.propertyId, 'pending_approval')}
+                            onClick={async () => {
+                              try {
+                                await ownerUpdatePropertyStatus(p.propertyId, 'pending_approval');
+                                setToast({ type: 'ok', text: `"${p.title}" submitted for Admin Approval.` });
+                              } catch (err) {
+                                setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to submit listing.') });
+                              }
+                            }}
                             className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold"
                           >
                             Submit
@@ -1159,7 +1202,14 @@ export function OwnerDashboard({
                         </button>
                         <button
                           type="button"
-                          onClick={() => deletePropertyListing(p.propertyId)}
+                          onClick={async () => {
+                            try {
+                              await deletePropertyListing(p.propertyId);
+                              setToast({ type: 'ok', text: `"${p.title}" deleted.` });
+                            } catch (err) {
+                              setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to delete listing.') });
+                            }
+                          }}
                           className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
                           title="Delete listing"
                         >
@@ -1191,16 +1241,20 @@ export function OwnerDashboard({
                           <button
                             type="button"
                             onClick={async () => {
-                              await ownerToggleOccupancyStatus(
-                                p.propertyId,
-                                'vacating_soon',
-                                vacatingDraftDate
-                              );
-                              setVacatingPromptPropId(null);
-                              setToast({
-                                type: 'ok',
-                                text: `"${p.title}" marked as Vacating Soon (${vacatingDraftDate || 'soon'}) on Map.`,
-                              });
+                              try {
+                                await ownerToggleOccupancyStatus(
+                                  p.propertyId,
+                                  'vacating_soon',
+                                  vacatingDraftDate
+                                );
+                                setVacatingPromptPropId(null);
+                                setToast({
+                                  type: 'ok',
+                                  text: `"${p.title}" marked as Vacating Soon (${vacatingDraftDate || 'soon'}) on Map.`,
+                                });
+                              } catch (err) {
+                                setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to update vacating date.') });
+                              }
                             }}
                             className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold"
                           >
@@ -1306,26 +1360,39 @@ export function OwnerDashboard({
                   <button
                     type="button"
                     onClick={async () => {
-                      await ownerUpdatePropertyDetails(editingProperty.propertyId, {
-                        title: editTitle.trim(),
-                        monthlyRent: Number(editRent),
-                        occupancyStatus: editOccupancy,
-                        vacatingDate: editOccupancy === 'vacating_soon' ? editVacatingDate : '',
-                        latitude: editLat,
-                        longitude: editLng,
-                      });
-                      if (
-                        editingProperty.approvalStatus === 'approved' &&
-                        (editingProperty.status === 'active' || editingProperty.status === 'rented')
-                      ) {
-                        await ownerToggleOccupancyStatus(
-                          editingProperty.propertyId,
-                          editOccupancy,
-                          editOccupancy === 'vacating_soon' ? editVacatingDate : ''
-                        );
+                      if (editTitle.trim().length < 3) {
+                        setToast({ type: 'err', text: 'Property title must be at least 3 characters.' });
+                        return;
                       }
-                      setEditingProperty(null);
-                      setToast({ type: 'ok', text: 'Property details, availability & map pin updated.' });
+                      const parsedEditRent = Number(editRent);
+                      if (!Number.isFinite(parsedEditRent) || parsedEditRent < 0) {
+                        setToast({ type: 'err', text: 'Monthly rent must be a valid non-negative number.' });
+                        return;
+                      }
+                      try {
+                        await ownerUpdatePropertyDetails(editingProperty.propertyId, {
+                          title: editTitle.trim(),
+                          monthlyRent: parsedEditRent,
+                          occupancyStatus: editOccupancy,
+                          vacatingDate: editOccupancy === 'vacating_soon' ? editVacatingDate : '',
+                          latitude: editLat,
+                          longitude: editLng,
+                        });
+                        if (
+                          editingProperty.approvalStatus === 'approved' &&
+                          (editingProperty.status === 'active' || editingProperty.status === 'rented')
+                        ) {
+                          await ownerToggleOccupancyStatus(
+                            editingProperty.propertyId,
+                            editOccupancy,
+                            editOccupancy === 'vacating_soon' ? editVacatingDate : ''
+                          );
+                        }
+                        setEditingProperty(null);
+                        setToast({ type: 'ok', text: 'Property details, availability & map pin updated.' });
+                      } catch (err) {
+                        setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to update property details.') });
+                      }
                     }}
                     className="px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold"
                   >
@@ -1389,14 +1456,28 @@ export function OwnerDashboard({
                     <>
                       <button
                         type="button"
-                        onClick={() => updateBookingStatus(b, 'confirmed', 'owner')}
+                        onClick={async () => {
+                          try {
+                            await updateBookingStatus(b, 'confirmed', 'owner');
+                            setToast({ type: 'ok', text: 'Booking confirmed.' });
+                          } catch (err) {
+                            setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to confirm booking.') });
+                          }
+                        }}
                         className="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700"
                       >
                         Confirm
                       </button>
                       <button
                         type="button"
-                        onClick={() => updateBookingStatus(b, 'rejected', 'owner')}
+                        onClick={async () => {
+                          try {
+                            await updateBookingStatus(b, 'rejected', 'owner');
+                            setToast({ type: 'ok', text: 'Booking rejected.' });
+                          } catch (err) {
+                            setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to reject booking.') });
+                          }
+                        }}
                         className="px-3.5 py-2 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700"
                       >
                         Reject
@@ -1406,7 +1487,14 @@ export function OwnerDashboard({
                   {b.status === 'confirmed' && (
                     <button
                       type="button"
-                      onClick={() => updateBookingStatus(b, 'completed', 'owner')}
+                      onClick={async () => {
+                        try {
+                          await updateBookingStatus(b, 'completed', 'owner');
+                          setToast({ type: 'ok', text: 'Booking marked completed.' });
+                        } catch (err) {
+                          setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to update booking.') });
+                        }
+                      }}
                       className="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold"
                     >
                       Mark Completed
@@ -1455,7 +1543,12 @@ export function OwnerDashboard({
                       onClick={async () => {
                         const text = (replyDrafts[enq.enquiryId] || '').trim();
                         if (!text) return;
-                        await replyToEnquiry(enq, text);
+                        try {
+                          await replyToEnquiry(enq, text);
+                          setToast({ type: 'ok', text: 'Reply sent to tenant.' });
+                        } catch (err) {
+                          setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to send reply.') });
+                        }
                       }}
                       className="px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold"
                     >

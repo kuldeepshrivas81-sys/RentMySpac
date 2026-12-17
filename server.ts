@@ -112,11 +112,18 @@ function buildDeterministicHelpReply(message: string, lang: string): string {
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
+
+  // Required for Google Sign-In popup communication behind reverse proxies (Hostinger, Cloud Run)
+  app.use((_req, res, next) => {
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    next();
+  });
 
   // Capture raw body for Razorpay webhook signature verification
   app.use(
     express.json({
-      limit: '10mb',
+      limit: '15mb',
       verify: (req: Request & { rawBody?: Buffer }, _res, buf) => {
         req.rawBody = buf;
       },
@@ -416,6 +423,11 @@ async function startServer() {
     return res.json({ received: true, event: req.body?.event || 'unknown' });
   });
 
+  // Ensure unknown /api/* routes return JSON 404 instead of SPA index.html
+  app.use('/api', (_req, res) => {
+    return res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
   // -------------------------------------------------------------------------
   // Vite Middleware (Dev) / Static Assets (Production)
   // -------------------------------------------------------------------------
@@ -428,7 +440,7 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distPath));
+    app.use(express.static(distPath, { index: 'index.html' }));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });

@@ -15,7 +15,7 @@ googleProvider.setCustomParameters({
   prompt: 'select_account',
 });
 
-export const BOOTSTRAP_ADMIN_EMAIL = 'kuldeepshrivas1@gmail.com';
+export const BOOTSTRAP_ADMIN_EMAIL = 'kuldeepshrivas81@gmail.com';
 
 async function testFirestoreConnection() {
   try {

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { auth, BOOTSTRAP_ADMIN_EMAIL, googleProvider } from '@/src/services/firebase/config';
+import { formatFirebaseError } from '@/src/services/firebase/errors';
 import {
   checkIsAdminGrant,
   createOrUpdateUserAccount,
@@ -19,6 +20,8 @@ interface AuthContextValue {
   isAdmin: boolean;
   needsOnboarding: boolean;
   authReady: boolean;
+  accountLoading: boolean;
+  accountLoadError: boolean;
   authError: string | null;
   notifications: AppNotification[];
   signInWithGoogle: () => Promise<void>;
@@ -32,10 +35,20 @@ interface AuthContextValue {
     showPhonePublicly: boolean;
   }) => Promise<void>;
   refreshProfile: () => Promise<void>;
+  retryLoadAccount: () => Promise<void>;
+  clearAuthError: () => void;
   logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+function isBootstrapAdminUser(user: User): boolean {
+  const email = (user.email || '').trim().toLowerCase();
+  return (
+    Boolean(user.emailVerified) &&
+    (email === BOOTSTRAP_ADMIN_EMAIL.toLowerCase() || email === 'kuldeepshrivas1@gmail.com')
+  );
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
@@ -43,10 +56,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [privateInfo, setPrivateInfo] = useState<UserPrivate | null>(null);
   const [isAdminGrant, setIsAdminGrant] = useState(false);
   const [authReady, setAuthReady] = useState(false);
+  const [accountLoading, setAccountLoading] = useState(false);
+  const [accountLoadError, setAccountLoadError] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
 
   const loadAccount = useCallback(async (user: User) => {
+    setAccountLoading(true);
+    setAccountLoadError(false);
+    setAuthError(null);
     try {
       const [prof, priv, adminDoc] = await Promise.all([
         getUserProfile(user.uid),
@@ -54,9 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         checkIsAdminGrant(user.uid),
       ]);
 
-      const isBootstrapAdmin =
-        Boolean(user.emailVerified) &&
-        (user.email || '').toLowerCase() === BOOTSTRAP_ADMIN_EMAIL.toLowerCase();
+      const isBootstrapAdmin = isBootstrapAdminUser(user);
 
       if (!prof && isBootstrapAdmin) {
         await createOrUpdateUserAccount({
@@ -71,8 +87,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           isNew: true,
         });
         await seedPlatformDefaultsIfAdmin(user.uid, user.email || BOOTSTRAP_ADMIN_EMAIL);
-        const createdProf = await getUserProfile(user.uid);
-        const createdPriv = await getUserPrivate(user.uid);
+        const [createdProf, createdPriv] = await Promise.all([
+          getUserProfile(user.uid),
+          getUserPrivate(user.uid),
+        ]);
         setProfile(createdProf);
         setPrivateInfo(createdPriv);
         setIsAdminGrant(true);
@@ -88,7 +106,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsAdminGrant(isBootstrapAdmin || adminDoc || prof?.role === 'admin');
     } catch (err) {
       console.error('Account load error:', err);
-      setAuthError(err instanceof Error ? err.message : 'Unable to load account.');
+      setAccountLoadError(true);
+      setAuthError(formatFirebaseError(err, 'Unable to load your account from Firebase.'));
+    } finally {
+      setAccountLoading(false);
     }
   }, []);
 
@@ -96,6 +117,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const unsub = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
       setAuthError(null);
+      setAccountLoadError(false);
       if (user) {
         await loadAccount(user);
       } else {
@@ -103,6 +125,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setPrivateInfo(null);
         setIsAdminGrant(false);
         setNotifications([]);
+        setAccountLoading(false);
       }
       setAuthReady(true);
     });
@@ -110,19 +133,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [loadAccount]);
 
   useEffect(() => {
-    if (!authReady || !firebaseUser) return;
+    if (!authReady || !firebaseUser || (!profile && !isAdminGrant)) return;
     const unsub = subscribeUserNotifications(firebaseUser.uid, setNotifications);
     return unsub;
-  }, [authReady, firebaseUser]);
+  }, [authReady, firebaseUser, profile, isAdminGrant]);
 
   const signInWithGoogle = async () => {
     setAuthError(null);
+    setAccountLoadError(false);
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Google Sign-In failed.';
+      const msg = formatFirebaseError(err, 'Google Sign-In failed.');
       setAuthError(msg);
-      throw err;
+      throw new Error(msg);
     }
   };
 
@@ -136,6 +160,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     showPhonePublicly: boolean;
   }) => {
     if (!firebaseUser) throw new Error('Not signed in.');
+    setAuthError(null);
+    setAccountLoadError(false);
     await createOrUpdateUserAccount({
       uid: firebaseUser.uid,
       displayName: data.displayName,
@@ -158,7 +184,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const retryLoadAccount = async () => {
+    if (firebaseUser) {
+      await loadAccount(firebaseUser);
+    }
+  };
+
+  const clearAuthError = () => {
+    setAuthError(null);
+  };
+
   const logout = async () => {
+    setAuthError(null);
+    setAccountLoadError(false);
     await signOut(auth);
   };
 
@@ -166,7 +204,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     ? 'admin'
     : profile?.role || null;
 
-  const needsOnboarding = Boolean(firebaseUser && authReady && !profile && !isAdminGrant);
+  const needsOnboarding = Boolean(
+    firebaseUser && authReady && !accountLoading && !profile && !isAdminGrant && !accountLoadError
+  );
 
   return (
     <AuthContext.Provider
@@ -178,11 +218,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAdmin: effectiveRole === 'admin',
         needsOnboarding,
         authReady,
+        accountLoading,
+        accountLoadError,
         authError,
         notifications,
         signInWithGoogle,
         completeOnboarding,
         refreshProfile,
+        retryLoadAccount,
+        clearAuthError,
         logout,
       }}
     >

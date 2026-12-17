@@ -6,6 +6,7 @@ import { useLanguage } from '@/src/contexts/LanguageContext';
 import { useSettings } from '@/src/contexts/SettingsContext';
 import { MP_DISTRICTS } from '@/src/data/mpLocations';
 import { createAssistedListingRequest } from '@/src/services/firebase/firestoreService';
+import { formatFirebaseError } from '@/src/services/firebase/errors';
 
 interface AssistedRequestModalProps {
   open: boolean;
@@ -61,7 +62,7 @@ export function AssistedRequestModal({ open, onClose, onOpenAuth }: AssistedRequ
       });
       setSubmittedId(id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to submit request.');
+      setError(formatFirebaseError(err, 'Unable to submit request.'));
     } finally {
       setSubmitting(false);
     }

@@ -17,6 +17,7 @@ import {
   formatTimestamp,
   subscribeUserSuggestions,
 } from '@/src/services/firebase/firestoreService';
+import { formatFirebaseError } from '@/src/services/firebase/errors';
 import {
   Suggestion,
   SuggestionCategory,
@@ -167,11 +168,12 @@ export function SuggestionModal({ open, onClose, onOpenAuth }: SuggestionModalPr
       setRating(0);
     } catch (err) {
       setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : lang === 'hi'
-          ? 'सुझाव भेजने में त्रुटि हुई। कृपया दोबारा प्रयास करें।'
-          : 'Could not submit your suggestion. Please try again.'
+        formatFirebaseError(
+          err,
+          lang === 'hi'
+            ? 'सुझाव भेजने में त्रुटि हुई। कृपया दोबारा प्रयास करें।'
+            : 'Could not submit your suggestion. Please try again.'
+        )
       );
     } finally {
       setSubmitting(false);

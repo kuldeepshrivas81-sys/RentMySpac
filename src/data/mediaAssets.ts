@@ -39,7 +39,7 @@ export const ITEM_PHOTO_MAP: Record<string, string> = {
 };
 
 export function resolveCategoryPhoto(slug: string, customUrl?: string): string {
-  if (customUrl && customUrl.startsWith('http')) {
+  if (customUrl && (customUrl.startsWith('http') || customUrl.startsWith('/'))) {
     return customUrl;
   }
   return CATEGORY_PHOTO_MAP[slug] || catOthersImg;

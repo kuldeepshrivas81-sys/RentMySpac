@@ -1,49 +1,58 @@
-# Deploying RentMySpace on Hostinger (`public_html`)
+# Deploying RentMySpace on Hostinger
 
-This project builds into ready-to-upload Hostinger files:
-- **`hostinger-public_html.zip`** (Recommended — upload directly to Hostinger `public_html` and click **Extract**)
-- **`rentmyspace-public_html.zip`** (Identical mirror archive)
-- **`dist/`** (Extracted folder containing `index.html`, `.htaccess`, `robots.txt`, `assets/`, and `images/`)
+This codebase is configured to run cleanly on **both** Hostinger Web/Shared Hosting (`public_html` with PHP + Apache/LiteSpeed) **and** Hostinger Node.js Web App / VPS hosting.
 
 ---
 
-## Option A: Direct Upload to Hostinger `public_html` (Shared / Cloud Web Hosting)
+## Option A: Hostinger Shared / Cloud Web Hosting (`public_html`)
 
-1. **Open Hostinger hPanel**:
-   - Go to **Websites → Manage → Files → File Manager**.
-   - Open the **`public_html`** folder (delete Hostinger's default `default.php` if present).
-2. **Upload & Extract**:
-   - Click **Upload** → select **`hostinger-public_html.zip`** (or upload all contents from inside **`dist/`** directly).
-   - Right-click `hostinger-public_html.zip` → click **Extract** → extract directly into `public_html/` (so `index.html` and `.htaccess` sit directly at `public_html/index.html` and `public_html/.htaccess`, NOT inside a nested folder).
-   - Delete the `.zip` file after extracting.
-3. **Enable Google Login for Your Hostinger Domain (Important)**:
-   - Open **Firebase Console** → Project `gen-lang-client-0229140696` → **Authentication → Settings → Authorized domains**.
-   - Click **Add domain** and add your domain (e.g., `yourdomain.com` and `www.yourdomain.com`).
-4. **Enable Firebase Storage (for image uploads without Node.js)**:
-   - On static `public_html` hosting, property and rental item photo uploads automatically use Firebase Storage (`property-images/...`). Ensure Firebase Storage is enabled in Firebase Console.
-
-> **Note on Razorpay & Server API Routes**: Static `public_html` hosting runs the entire marketplace, Firebase Auth/Firestore, Rental Items, Search History, and Free Listing Plans directly in the browser. For paid Razorpay server signature verification (`RAZORPAY_KEY_SECRET`), deploy with **Option B** (Node.js) below.
-
----
-
-## Option B: Full-Stack Deployment (Hostinger Node.js Web App / VPS)
-
-Use this option if you also want server-side `/api/uploads/*`, `/api/chat/assistant` (Gemini AI), and `/api/payments/*` (Razorpay):
-
-1. Build the static frontend:
+1. **Build the production bundle:**
    ```bash
    npm run build
    ```
-2. Upload the project files (`dist/`, `server.ts`, `package.json`, `package-lock.json`, `firebase-applet-config.json`) to your Node.js app folder.
-3. Install production dependencies and set environment variables:
+   (If you use a Google Maps API key, set `VITE_GOOGLE_MAPS_API_KEY=...` in `.env` before running `npm run build`.)
+   The `dist/` folder will contain:
+   - `index.html` & `assets/`
+   - `.htaccess` (SPA routing + `/api/` & `/uploads/` exclusions + Google Sign-In COOP header)
+   - `api/uploads/property-image.php` (secure Hostinger PHP image upload & delete endpoint)
+   - `robots.txt` & `images/`
+2. **Upload to Hostinger `public_html`:**
+   - Open **Hostinger hPanel → Websites → Manage → Files → File Manager → `public_html`**.
+   - Delete Hostinger's default `default.php` if present.
+   - Upload all files from inside `dist/` directly into `public_html/` (make sure hidden dotfiles like `.htaccess` are included).
+   - Ensure `public_html/` allows PHP (`7.4` or `8.x`, enabled by default on Hostinger) so photo uploads save into `public_html/uploads/properties/` automatically without needing Firebase Storage permissions.
+3. **Add Your Hostinger Domain to Firebase Authorized Domains (Required for Google Sign-In):**
+   - Open **Firebase Console** → Project `gen-lang-client-0229140696` → **Authentication → Settings → Authorized domains**.
+   - Add your domain (e.g., `yourdomain.com` and `www.yourdomain.com`).
+   - Verify **Google** is enabled under **Authentication → Sign-in method** and publish `firestore.rules` under **Firestore Database → Rules** (database `ai-studio-86f132b3-03f2-4268-9676-2f98db63ec75`).
+
+> **Note:** On `public_html` hosting, all marketplace listings, maps, bookings, favourites, suggestions, free plans (`₹0`), and photo uploads (via `property-image.php`) work out of the box. For server-side Razorpay paid checkout verification (`RAZORPAY_KEY_SECRET`), use Option B below.
+
+---
+
+## Option B: Hostinger Node.js Web App / VPS Hosting
+
+Use this option if you want the full Node.js Express backend (`/api/uploads/*`, `/api/payments/*` Razorpay, and `/api/chat/assistant` Gemini AI):
+
+1. **Build frontend + Node bundle:**
+   ```bash
+   npm run build:hostinger
+   ```
+   This produces `dist/` and `server.js` (compatible with Node 18, 20, and 22+).
+2. **Upload files:**
+   Upload `dist/`, `server.js` (or `server.ts` on Node 22.18+), `package.json`, `package-lock.json`, and `firebase-applet-config.json`.
+3. **Install production dependencies & configure environment variables:**
    ```bash
    npm install --omit=dev
    ```
-   Set:
+   Set environment variables in Hostinger Node.js panel:
    - `NODE_ENV=production`
-   - `PORT=3000` (or assigned Hostinger Node port)
-   - `GEMINI_API_KEY=...`
+   - `PORT=3000` (or Hostinger's assigned port)
    - `RAZORPAY_KEY_ID=...`
    - `RAZORPAY_KEY_SECRET=...`
    - `RAZORPAY_WEBHOOK_SECRET=...`
-4. Start with `npm start` (`node server.ts`) and add your domain to Firebase Console → Authorized domains.
+   - `GEMINI_API_KEY=...` (optional for AI Help Chat)
+4. **Start command:**
+   - Node 18 / 20: `npm run start:node` (`node server.js`)
+   - Node 22.18+: `npm start` (`node server.ts`)
+5. **Firebase Authorized Domains:** Add your Hostinger domain in **Firebase Console → Authentication → Settings → Authorized domains**.

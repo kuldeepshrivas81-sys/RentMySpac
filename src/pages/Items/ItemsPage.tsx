@@ -42,6 +42,7 @@ import {
   updateItemBookingStatus,
 } from '@/src/services/firebase/firestoreService';
 import { uploadPropertyImageFile } from '@/src/services/storage/uploadService';
+import { formatFirebaseError } from '@/src/services/firebase/errors';
 import { SeoHead } from '@/src/components/SEO/SeoHead';
 
 interface ItemsPageProps {
@@ -173,7 +174,7 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
       );
       setUploadedImageUrl(uploaded.url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to upload photo.');
+      setError(formatFirebaseError(err, 'Unable to upload photo.'));
     } finally {
       setUploadingImg(false);
     }
@@ -185,6 +186,22 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
       onOpenAuth();
       return;
     }
+    const cleanCity = (city.trim() || district).trim();
+    if (title.trim().length < 3 || description.trim().length < 5) {
+      setError('Item title (min 3 chars) and description (min 5 chars) are required.');
+      return;
+    }
+    if (locality.trim().length < 2 || cleanCity.length < 2) {
+      setError('Locality and City must each be at least 2 characters.');
+      return;
+    }
+    const parsedDaily = Number(dailyRentInr);
+    const parsedDeposit = Number(securityDepositInr);
+    if (!Number.isFinite(parsedDaily) || parsedDaily < 0 || !Number.isFinite(parsedDeposit) || parsedDeposit < 0) {
+      setError('Daily rent and security deposit must be valid non-negative numbers.');
+      return;
+    }
+
     setSubmittingItem(true);
     setError(null);
     try {
@@ -196,12 +213,12 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
         category,
         condition,
         district,
-        city: city.trim() || district,
+        city: cleanCity,
         locality: locality.trim(),
-        dailyRentInr: Number(dailyRentInr) || 0,
-        weeklyRentInr: Number(weeklyRentInr) || undefined,
-        monthlyRentInr: Number(monthlyRentInr) || undefined,
-        securityDepositInr: Number(securityDepositInr) || 0,
+        dailyRentInr: parsedDaily,
+        weeklyRentInr: Number(weeklyRentInr) > 0 ? Number(weeklyRentInr) : undefined,
+        monthlyRentInr: Number(monthlyRentInr) > 0 ? Number(monthlyRentInr) : undefined,
+        securityDepositInr: parsedDeposit,
         deliveryOption,
         imageUrl: uploadedImageUrl.trim() || undefined,
       });
@@ -216,7 +233,7 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
       setUploadedImageUrl('');
       setShowListForm(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to publish item.');
+      setError(formatFirebaseError(err, 'Unable to publish item.'));
     } finally {
       setSubmittingItem(false);
     }
@@ -229,6 +246,7 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
       return;
     }
     setBookingBusy(true);
+    setError(null);
     try {
       await createItemBookingRequest({
         item: bookingItem,
@@ -241,6 +259,8 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
       setNotice(`Rental request sent for "${bookingItem.title}".`);
       setBookingItem(null);
       setBookingMessage('');
+    } catch (err) {
+      setError(formatFirebaseError(err, 'Unable to send rental request.'));
     } finally {
       setBookingBusy(false);
     }
@@ -607,7 +627,15 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
                       </div>
                       <button
                         type="button"
-                        onClick={() => deleteRentalItemListing(it.itemId)}
+                        onClick={async () => {
+                          setError(null);
+                          try {
+                            await deleteRentalItemListing(it.itemId);
+                            setNotice(`Deleted "${it.title}".`);
+                          } catch (err) {
+                            setError(formatFirebaseError(err, 'Unable to delete item.'));
+                          }
+                        }}
                         className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
                         title="Delete Item"
                       >
@@ -621,7 +649,15 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
                           <button
                             key={st}
                             type="button"
-                            onClick={() => toggleRentalItemOccupancy(it.itemId, st)}
+                            onClick={async () => {
+                              setError(null);
+                              try {
+                                await toggleRentalItemOccupancy(it.itemId, st);
+                                setNotice(`Updated "${it.title}" status to ${st === 'available' ? 'Available' : 'Currently Rented'}.`);
+                              } catch (err) {
+                                setError(formatFirebaseError(err, 'Unable to update item status.'));
+                              }
+                            }}
                             className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold border transition-all ${
                               active
                                 ? st === 'rented'
@@ -658,14 +694,30 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => updateItemBookingStatus(b, 'confirmed', 'owner')}
+                        onClick={async () => {
+                          setError(null);
+                          try {
+                            await updateItemBookingStatus(b, 'confirmed', 'owner');
+                            setNotice('Item booking confirmed.');
+                          } catch (err) {
+                            setError(formatFirebaseError(err, 'Unable to confirm item booking.'));
+                          }
+                        }}
                         className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold"
                       >
                         Confirm
                       </button>
                       <button
                         type="button"
-                        onClick={() => updateItemBookingStatus(b, 'rejected', 'owner')}
+                        onClick={async () => {
+                          setError(null);
+                          try {
+                            await updateItemBookingStatus(b, 'rejected', 'owner');
+                            setNotice('Item booking rejected.');
+                          } catch (err) {
+                            setError(formatFirebaseError(err, 'Unable to reject item booking.'));
+                          }
+                        }}
                         className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold"
                       >
                         Reject
@@ -941,7 +993,15 @@ export function ItemsPage({ onOpenAuth, initialOpenForm = false }: ItemsPageProp
                   {(isAdmin || firebaseUser?.uid === item.ownerId) && (
                     <button
                       type="button"
-                      onClick={() => deleteRentalItemListing(item.itemId)}
+                      onClick={async () => {
+                        setError(null);
+                        try {
+                          await deleteRentalItemListing(item.itemId);
+                          setNotice(`Deleted "${item.title}".`);
+                        } catch (err) {
+                          setError(formatFirebaseError(err, 'Unable to delete item.'));
+                        }
+                      }}
                       className="p-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 shrink-0"
                       title="Delete Item"
                     >

@@ -35,7 +35,10 @@ service cloud.firestore {
     }
 
     function isBootstrapAdmin() {
-      return isEmailVerified() && request.auth.token.email == 'kuldeepshrivas1@gmail.com';
+      return isEmailVerified() && (
+        request.auth.token.email == 'kuldeepshrivas81@gmail.com' ||
+        request.auth.token.email == 'kuldeepshrivas1@gmail.com'
+      );
     }
 
     function isAdmin() {

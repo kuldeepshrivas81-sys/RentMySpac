@@ -47,6 +47,7 @@ import { PropertyCard } from '@/src/components/PropertyCard/PropertyCard';
 import { MessagesPanel } from '@/src/components/Messaging/MessagesPanel';
 import { SeoHead } from '@/src/components/SEO/SeoHead';
 import { useSettings } from '@/src/contexts/SettingsContext';
+import { formatFirebaseError } from '@/src/services/firebase/errors';
 
 interface TenantDashboardProps {
   activeProperties: Property[];
@@ -76,7 +77,7 @@ export function TenantDashboard({
   const [contactUnlocks, setContactUnlocks] = useState<ContactUnlock[]>([]);
   const [unlockedContactsMap, setUnlockedContactsMap] = useState<Record<string, PropertyContact>>({});
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [profName, setProfName] = useState(profile?.displayName || '');
   const [profPhone, setProfPhone] = useState(privateInfo?.phone || '');
@@ -184,7 +185,9 @@ export function TenantDashboard({
         isNew: false,
       });
       await refreshProfile();
-      setToast('Profile settings saved.');
+      setToast({ type: 'ok', text: 'Profile settings saved.' });
+    } catch (err) {
+      setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to save profile settings.') });
     } finally {
       setSavingProfile(false);
     }
@@ -208,8 +211,14 @@ export function TenantDashboard({
         noIndex
       />
       {toast && (
-        <div className="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800 flex items-center justify-between">
-          <span>{toast}</span>
+        <div
+          className={`mb-5 p-3.5 rounded-xl border text-sm flex items-center justify-between gap-3 ${
+            toast.type === 'ok'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-rose-50 border-rose-200 text-rose-800'
+          }`}
+        >
+          <span>{toast.text}</span>
           <button type="button" onClick={() => setToast(null)} className="text-xs underline">Dismiss</button>
         </div>
       )}
@@ -303,7 +312,14 @@ export function TenantDashboard({
                   {(b.status === 'pending' || b.status === 'confirmed') && (
                     <button
                       type="button"
-                      onClick={() => updateBookingStatus(b, 'cancelled', 'tenant')}
+                      onClick={async () => {
+                        try {
+                          await updateBookingStatus(b, 'cancelled', 'tenant');
+                          setToast({ type: 'ok', text: 'Booking request cancelled.' });
+                        } catch (err) {
+                          setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to cancel booking.') });
+                        }
+                      }}
                       className="px-3.5 py-2 rounded-lg border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 shrink-0"
                     >
                       Cancel Request
@@ -535,15 +551,19 @@ export function TenantDashboard({
               onSubmit={async (e) => {
                 e.preventDefault();
                 if (!firebaseUser || !profile) return;
-                await createComplaint({
-                  userId: firebaseUser.uid,
-                  userName: profile.displayName,
-                  subject: compSubject,
-                  description: compDesc,
-                });
-                setCompSubject('');
-                setCompDesc('');
-                setToast('Support ticket submitted to platform admins.');
+                try {
+                  await createComplaint({
+                    userId: firebaseUser.uid,
+                    userName: profile.displayName,
+                    subject: compSubject,
+                    description: compDesc,
+                  });
+                  setCompSubject('');
+                  setCompDesc('');
+                  setToast({ type: 'ok', text: 'Support ticket submitted to platform admins.' });
+                } catch (err) {
+                  setToast({ type: 'err', text: formatFirebaseError(err, 'Failed to submit support ticket.') });
+                }
               }}
               className="space-y-3"
             >

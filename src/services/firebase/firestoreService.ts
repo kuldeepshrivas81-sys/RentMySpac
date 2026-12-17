@@ -156,36 +156,29 @@ export async function createOrUpdateUserAccount(params: {
 }) {
   const profileRef = doc(db, 'profiles', params.uid);
   const privateRef = doc(db, 'user_private', params.uid);
+  const safeEmail = clampStr(params.email, 150) || `${params.uid.slice(0, 40)}@rentmyspace.local`;
 
-  if (params.isNew) {
-    const profilePayload = {
-      uid: params.uid,
-      displayName: clampStr(params.displayName, 100) || 'User',
-      role: params.role,
-      ...(params.avatarUrl ? { avatarUrl: clampStr(params.avatarUrl, 500) } : {}),
-      ...(params.district ? { district: clampStr(params.district, 80) } : {}),
-      ...(params.city ? { city: clampStr(params.city, 80) } : {}),
-      isBlocked: false,
-      showPhonePublicly: Boolean(params.showPhonePublicly),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    };
-    const privatePayload = {
-      uid: params.uid,
-      email: clampStr(params.email, 150),
-      ...(params.phone ? { phone: clampStr(params.phone, 20) } : {}),
-      ...(params.whatsappNumber ? { whatsappNumber: clampStr(params.whatsappNumber, 20) } : {}),
-      ...(params.address ? { address: clampStr(params.address, 300) } : {}),
-      updatedAt: serverTimestamp(),
-    };
-    try {
+  try {
+    const [existingProfSnap, existingPrivSnap] = await Promise.all([
+      getDoc(profileRef),
+      getDoc(privateRef),
+    ]);
+
+    if (!existingProfSnap.exists()) {
+      const profilePayload = {
+        uid: params.uid,
+        displayName: clampStr(params.displayName, 100) || 'User',
+        role: params.role,
+        ...(params.avatarUrl ? { avatarUrl: clampStr(params.avatarUrl, 500) } : {}),
+        ...(params.district ? { district: clampStr(params.district, 80) } : {}),
+        ...(params.city ? { city: clampStr(params.city, 80) } : {}),
+        isBlocked: false,
+        showPhonePublicly: Boolean(params.showPhonePublicly),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
       await setDoc(profileRef, profilePayload);
-      await setDoc(privateRef, privatePayload);
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, `profiles/${params.uid}`);
-    }
-  } else {
-    try {
+    } else {
       await updateDoc(profileRef, {
         displayName: clampStr(params.displayName, 100) || 'User',
         ...(params.avatarUrl !== undefined ? { avatarUrl: clampStr(params.avatarUrl, 500) } : {}),
@@ -194,21 +187,29 @@ export async function createOrUpdateUserAccount(params: {
         ...(params.showPhonePublicly !== undefined ? { showPhonePublicly: Boolean(params.showPhonePublicly) } : {}),
         updatedAt: serverTimestamp(),
       });
-      await setDoc(
-        privateRef,
-        {
-          uid: params.uid,
-          email: clampStr(params.email, 150),
-          ...(params.phone !== undefined ? { phone: clampStr(params.phone, 20) } : {}),
-          ...(params.whatsappNumber !== undefined ? { whatsappNumber: clampStr(params.whatsappNumber, 20) } : {}),
-          ...(params.address !== undefined ? { address: clampStr(params.address, 300) } : {}),
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
-    } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, `profiles/${params.uid}`);
     }
+
+    if (!existingPrivSnap.exists()) {
+      const privatePayload = {
+        uid: params.uid,
+        email: safeEmail,
+        ...(params.phone ? { phone: clampStr(params.phone, 20) } : {}),
+        ...(params.whatsappNumber ? { whatsappNumber: clampStr(params.whatsappNumber, 20) } : {}),
+        ...(params.address ? { address: clampStr(params.address, 300) } : {}),
+        updatedAt: serverTimestamp(),
+      };
+      await setDoc(privateRef, privatePayload);
+    } else {
+      await updateDoc(privateRef, {
+        email: safeEmail,
+        ...(params.phone !== undefined ? { phone: clampStr(params.phone, 20) } : {}),
+        ...(params.whatsappNumber !== undefined ? { whatsappNumber: clampStr(params.whatsappNumber, 20) } : {}),
+        ...(params.address !== undefined ? { address: clampStr(params.address, 300) } : {}),
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (err) {
+    handleFirestoreError(err, params.isNew ? OperationType.WRITE : OperationType.UPDATE, `profiles/${params.uid}`);
   }
 }
 
@@ -415,7 +416,7 @@ export async function seedPlatformDefaultsIfAdmin(adminUid: string, adminEmail: 
       details: 'Ensured default categories, MP locations, 5 subscription plans, and global settings exist.',
     });
   } catch (err) {
-    handleFirestoreError(err, OperationType.WRITE, 'platform_defaults');
+    console.warn('Platform defaults seed skipped:', err);
   }
 }
 
@@ -589,40 +590,54 @@ export async function createOwnerProperty(
   }>,
   contactInfo?: { phone?: string; whatsappNumber?: string }
 ): Promise<string> {
-  const propRef = doc(db, 'properties', input.propertyId);
-  const path = `properties/${input.propertyId}`;
-  const orderedUrls = uploadedImages
+  let targetPropertyId = input.propertyId;
+  try {
+    const existingSnap = await getDoc(doc(db, 'properties', targetPropertyId));
+    if (existingSnap.exists()) {
+      targetPropertyId = makeId('prop');
+    }
+  } catch {
+    // Proceed with requested ID if read check is unavailable
+  }
+
+  const propRef = doc(db, 'properties', targetPropertyId);
+  const path = `properties/${targetPropertyId}`;
+  const orderedImages = uploadedImages.slice(0, 15);
+  const orderedUrls = orderedImages
     .slice()
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((img) => clampStr(img.url, 600))
-    .slice(0, 15);
+    .filter((u) => u.length > 0);
   const coverImg = uploadedImages.find((i) => i.isCover)?.url || orderedUrls[0] || '';
+  const safeDistrict = clampStr(input.district, 80) || 'Gwalior';
+  const safeCity = clampStr(input.city, 80);
+  const safePropertyType = clampStr(input.propertyType, 60);
 
   const payload = {
-    propertyId: input.propertyId,
+    propertyId: targetPropertyId,
     ownerId: input.ownerId,
-    ownerName: clampStr(input.ownerName, 100),
+    ownerName: clampStr(input.ownerName, 100) || 'Owner',
     title: clampStr(input.title, 160),
     description: clampStr(input.description, 3000),
     category: input.category,
-    propertyType: clampStr(input.propertyType, 60),
+    propertyType: safePropertyType.length >= 2 ? safePropertyType : input.category,
     state: clampStr(input.state, 60) || 'Madhya Pradesh',
-    district: clampStr(input.district, 80),
-    city: clampStr(input.city, 80),
+    district: safeDistrict.length >= 2 ? safeDistrict : 'Gwalior',
+    city: safeCity.length >= 2 ? safeCity : safeDistrict,
     locality: clampStr(input.locality, 120),
     fullAddress: clampStr(input.fullAddress, 300),
     pinCode: clampStr(input.pinCode, 6),
-    monthlyRent: Number(input.monthlyRent),
-    securityDeposit: Number(input.securityDeposit),
-    areaSqFt: Number(input.areaSqFt),
-    bedrooms: Number(input.bedrooms),
-    bathrooms: Number(input.bathrooms),
+    monthlyRent: Math.max(0, Math.min(10000000, Number(input.monthlyRent) || 0)),
+    securityDeposit: Math.max(0, Math.min(50000000, Number(input.securityDeposit) || 0)),
+    areaSqFt: Math.max(10, Math.min(1000000, Number(input.areaSqFt) || 100)),
+    bedrooms: Math.max(0, Math.min(50, Number(input.bedrooms) || 0)),
+    bathrooms: Math.max(0, Math.min(50, Number(input.bathrooms) || 0)),
     furnishing: input.furnishing,
     ...(input.floorNumber ? { floorNumber: clampStr(input.floorNumber, 30) } : {}),
     parking: input.parking,
     availableFrom: clampStr(input.availableFrom, 30),
     preferredTenant: input.preferredTenant,
-    facilities: input.facilities.slice(0, 20).map((f) => clampStr(f, 60)),
+    facilities: input.facilities.slice(0, 20).map((f) => clampStr(f, 60)).filter(Boolean),
     galleryUrls: orderedUrls,
     ...(coverImg ? { coverImageUrl: clampStr(coverImg, 600) } : {}),
     imageCount: orderedUrls.length,
@@ -647,32 +662,37 @@ export async function createOwnerProperty(
   try {
     await setDoc(propRef, payload);
     if (contactInfo?.phone && contactInfo.phone.trim().length >= 6) {
-      await setDoc(doc(db, 'property_contacts', input.propertyId), {
-        propertyId: input.propertyId,
+      await setDoc(doc(db, 'property_contacts', targetPropertyId), {
+        propertyId: targetPropertyId,
         ownerId: input.ownerId,
-        ownerName: clampStr(input.ownerName, 100),
+        ownerName: clampStr(input.ownerName, 100) || 'Owner',
         phone: clampStr(contactInfo.phone, 25),
         whatsappNumber: clampStr(contactInfo.whatsappNumber || contactInfo.phone, 25),
         updatedAt: serverTimestamp(),
       });
     }
-    for (const img of uploadedImages.slice(0, 15)) {
+    for (let idx = 0; idx < orderedImages.length; idx++) {
+      const img = orderedImages[idx];
+      const safeMime: PropertyImageRecord['mimeType'] =
+        img.mimeType === 'image/png' || img.mimeType === 'image/webp' || img.mimeType === 'image/jpg'
+          ? img.mimeType
+          : 'image/jpeg';
       const imgPayload: PropertyImageRecord = {
         imageId: img.imageId,
-        propertyId: input.propertyId,
+        propertyId: targetPropertyId,
         ownerId: input.ownerId,
         url: clampStr(img.url, 600),
-        storagePath: clampStr(img.storagePath, 300),
-        fileName: clampStr(img.fileName, 160),
-        mimeType: img.mimeType,
-        sizeBytes: Number(img.sizeBytes),
+        storagePath: clampStr(img.storagePath, 300) || `properties/${targetPropertyId}/${img.imageId}.jpg`,
+        fileName: clampStr(img.fileName, 160) || 'photo.jpg',
+        mimeType: safeMime,
+        sizeBytes: Math.max(1, Math.min(5242880, Number(img.sizeBytes) || 1)),
         isCover: Boolean(img.isCover),
-        sortOrder: Number(img.sortOrder),
+        sortOrder: Math.max(0, Math.min(20, Number(img.sortOrder ?? idx))),
         createdAt: serverTimestamp(),
       };
-      await setDoc(doc(db, 'properties', input.propertyId, 'images', img.imageId), imgPayload);
+      await setDoc(doc(db, 'properties', targetPropertyId, 'images', img.imageId), imgPayload);
     }
-    return input.propertyId;
+    return targetPropertyId;
   } catch (err) {
     handleFirestoreError(err, OperationType.CREATE, path);
   }
@@ -736,15 +756,24 @@ export async function ownerUpdatePropertyDetails(
   >
 ) {
   const path = `properties/${propertyId}`;
-  const cleanUpdates: Record<string, unknown> = { ...updates };
+  const cleanUpdates: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(updates)) {
+    if (v !== undefined) {
+      cleanUpdates[k] = v;
+    }
+  }
   if (typeof updates.vacatingDate === 'string') {
     cleanUpdates.vacatingDate = clampStr(updates.vacatingDate, 30);
   }
   if (typeof updates.latitude === 'number' && Number.isFinite(updates.latitude)) {
     cleanUpdates.latitude = Number(updates.latitude.toFixed(6));
+  } else {
+    delete cleanUpdates.latitude;
   }
   if (typeof updates.longitude === 'number' && Number.isFinite(updates.longitude)) {
     cleanUpdates.longitude = Number(updates.longitude.toFixed(6));
+  } else {
+    delete cleanUpdates.longitude;
   }
   try {
     await updateDoc(doc(db, 'properties', propertyId), {
@@ -1978,6 +2007,8 @@ export async function createRentalItemListing(input: {
   const itemId = makeId('itm');
   const path = `rental_items/${itemId}`;
   const img = input.imageUrl?.trim() || resolveItemPhoto(input.category);
+  const safeDistrict = clampStr(input.district, 80) || 'Gwalior';
+  const safeCity = clampStr(input.city, 80);
 
   try {
     await setDoc(doc(db, 'rental_items', itemId), {
@@ -1988,13 +2019,13 @@ export async function createRentalItemListing(input: {
       description: clampStr(input.description, 2000),
       category: input.category,
       condition: input.condition,
-      district: clampStr(input.district, 80),
-      city: clampStr(input.city, 80),
+      district: safeDistrict.length >= 2 ? safeDistrict : 'Gwalior',
+      city: safeCity.length >= 2 ? safeCity : safeDistrict,
       locality: clampStr(input.locality, 120),
-      dailyRentInr: Math.max(0, Number(input.dailyRentInr || 0)),
-      ...(input.weeklyRentInr && input.weeklyRentInr > 0 ? { weeklyRentInr: Number(input.weeklyRentInr) } : {}),
-      ...(input.monthlyRentInr && input.monthlyRentInr > 0 ? { monthlyRentInr: Number(input.monthlyRentInr) } : {}),
-      securityDepositInr: Math.max(0, Number(input.securityDepositInr || 0)),
+      dailyRentInr: Math.max(0, Math.min(1000000, Number(input.dailyRentInr || 0))),
+      ...(input.weeklyRentInr && input.weeklyRentInr > 0 ? { weeklyRentInr: Math.min(5000000, Number(input.weeklyRentInr)) } : {}),
+      ...(input.monthlyRentInr && input.monthlyRentInr > 0 ? { monthlyRentInr: Math.min(10000000, Number(input.monthlyRentInr)) } : {}),
+      securityDepositInr: Math.max(0, Math.min(10000000, Number(input.securityDepositInr || 0))),
       deliveryOption: input.deliveryOption,
       ...(img ? { imageUrl: clampStr(img, 600) } : {}),
       status: 'active',
